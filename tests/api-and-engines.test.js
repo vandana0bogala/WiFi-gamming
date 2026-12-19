@@ -91,7 +91,7 @@ test('security: logger redacts secrets and passphrases', () => {
 
 test('qr: generates valid SVG matrices for portal URLs', () => {
   const svg1 = qr.renderSvg('http://192.168.50.1', 2);
-  const svg2 = qr.renderSvg('http://play.airfi.in', 2);
+  const svg2 = qr.renderSvg('http://play.vandana.local', 2);
   assert.ok(svg1.startsWith('<svg') && svg1.includes('<path d='));
   assert.ok(svg2.startsWith('<svg') && svg2.includes('<path d='));
   const m1 = qr.generateMatrix('http://192.168.50.1');
@@ -100,7 +100,7 @@ test('qr: generates valid SVG matrices for portal URLs', () => {
 });
 
 test('sqlite3 CLI fallback driver works identically for ARM Node 18/20 targets', () => {
-  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'airfi-cli-db-'));
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'vandana-cli-db-'));
   const dbPath = path.join(tmpDir, 'test.db');
   try {
     const db = createDatabase({

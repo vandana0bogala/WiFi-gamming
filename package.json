@@ -1,7 +1,7 @@
 {
-  "name": "airfi-gaming-hub",
+  "name": "vandana-gaming-hub",
   "version": "1.0.0",
-  "description": "AIRFi Commercial Bus Wi-Fi Gaming Hub for Banana Pi BPI-M4 (local multiplayer, zero external runtime dependencies)",
+  "description": "Vandana Wi-Fi Gaming Hub for Banana Pi BPI-M4 (local multiplayer, zero external runtime dependencies)",
   "private": true,
   "main": "backend/server/index.js",
   "engines": {
@@ -11,8 +11,8 @@
     "start": "node backend/server/index.js",
     "test": "node --test tests/api-and-engines.test.js",
     "loadtest": "node tests/load-20-clients.test.js",
-    "release": "bash scripts/airfi-gaming-build-release.sh"
+    "release": "bash scripts/vandana-gaming-build-release.sh"
   },
   "license": "UNLICENSED",
-  "author": "AIRFi / SR Networks"
+  "author": "Vandana"
 }

@@ -1,8 +1,8 @@
 #!/usr/sbin/nft -f
-# AIRFi Passenger Network Isolation & Optional NAT Template (nftables)
-# Uses a dedicated table `inet airfi_gaming` so existing system/remote-agent rules are NOT flushed!
+# Vandana Passenger Network Isolation & Optional NAT Template (nftables)
+# Uses a dedicated table `inet vandana_gaming` so existing system/remote-agent rules are NOT flushed!
 
-table inet airfi_gaming {
+table inet vandana_gaming {
     chain input_passenger {
         type filter hook input priority 0; policy accept;
 
@@ -36,7 +36,7 @@ table inet airfi_gaming {
     }
 }
 
-table ip airfi_nat {
+table ip vandana_nat {
     chain postrouting {
         type nat hook postrouting priority srcnat; policy accept;
         __NAT_RULES__

@@ -1,11 +1,11 @@
-# AIRFi Network Configuration Template
-# Copy to /etc/airfi-gaming/network.conf ONLY after running diagnostics/airfi-hardware-audit.sh
+# Vandana Network Configuration Template
+# Copy to /etc/vandana-gaming/network.conf ONLY after running diagnostics/vandana-hardware-audit.sh
 # on the actual Banana Pi BPI-M4 and verifying chipset, AP mode, regulatory domain, and interface names.
 
 # Stage selection:
 #   stage-a = Wired Ethernet WAN + built-in Wi-Fi AP (ACTIVE target during development)
 #   stage-b = Dual-WAN ready (Ethernet + Huawei E3372 USB 4G). Keep E3372_ENABLED=0 until modem is connected.
-AIRFI_NETWORK_STAGE=stage-a
+VANDANA_NETWORK_STAGE=stage-a
 
 # Interfaces (MUST be verified with `ip -br addr` and `iw dev` on the Banana Pi!)
 AP_INTERFACE=REPLACE_WITH_WIFI_IFACE
@@ -13,7 +13,7 @@ WAN_ETH_INTERFACE=REPLACE_WITH_ETH_IFACE
 WAN_4G_INTERFACE=REPLACE_WITH_MODEM_IFACE
 
 # Passenger Wi-Fi Access Point settings
-AP_SSID=AIRFi_Gaming
+AP_SSID=Vandana_Gaming
 # Never store a real passphrase in Git. Generate at deployment time (min 12 chars).
 AP_WPA_PASSPHRASE=REPLACE_AT_DEPLOY_TIME
 AP_COUNTRY_CODE=IN
@@ -28,7 +28,7 @@ AP_NETMASK=255.255.255.0
 DHCP_RANGE_START=192.168.50.100
 DHCP_RANGE_END=192.168.50.199
 DHCP_LEASE_TIME=2h
-PORTAL_HOSTNAME=play.airfi.in
+PORTAL_HOSTNAME=play.vandana.local
 
 # Internet sharing (NAT) from passenger AP to active WAN.
 # Set to 0 for fully isolated offline gaming-only Wi-Fi.

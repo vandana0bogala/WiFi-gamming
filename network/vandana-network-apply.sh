@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
-# AIRFi Safe Network Apply Script (Stage A: Ethernet WAN + Built-in Wi-Fi AP)
+# Vandana Safe Network Apply Script (Stage A: Ethernet WAN + Built-in Wi-Fi AP)
 # Creates a timestamped backup BEFORE changing anything, refuses placeholder values,
 # verifies AP mode via `iw list`, preserves the existing Ethernet connection, and rolls
 # back automatically if hostapd/dnsmasq/nftables fails to come up.
 
 set -euo pipefail
 
-CONF="/etc/airfi-gaming/network.conf"
-APP_DIR="/opt/airfi-gaming/current"
-BACKUP_ROOT="/var/lib/airfi-gaming/network-backups"
+CONF="/etc/vandana-gaming/network.conf"
+APP_DIR="/opt/vandana-gaming/current"
+BACKUP_ROOT="/var/lib/vandana-gaming/network-backups"
 TS="$(date -u '+%Y%m%dT%H%M%SZ')"
 BACKUP_DIR="${BACKUP_ROOT}/${TS}"
 
@@ -73,7 +73,7 @@ ip -4 route > "${BACKUP_DIR}/ip-route.txt" 2>&1 || true
 if command -v nft >/dev/null 2>&1; then
     nft list ruleset > "${BACKUP_DIR}/nft-ruleset.txt" 2>&1 || true
 fi
-for f in /etc/airfi-gaming/hostapd.conf /etc/airfi-gaming/dnsmasq.conf /etc/nginx/sites-enabled/airfi-gaming /etc/nftables.d/airfi-gaming.nft; do
+for f in /etc/vandana-gaming/hostapd.conf /etc/vandana-gaming/dnsmasq.conf /etc/nginx/sites-enabled/vandana-gaming /etc/nftables.d/vandana-gaming.nft; do
     if [[ -e "$f" ]]; then
         cp -a "$f" "$BACKUP_DIR/" || true
     fi
@@ -82,13 +82,13 @@ ln -sfn "$BACKUP_DIR" "${BACKUP_ROOT}/latest"
 
 rollback_on_error() {
     echo "ERROR: Network apply failed — executing recovery script..." >&2
-    bash "${APP_DIR}/network/airfi-network-recover.sh" "$BACKUP_DIR" || true
+    bash "${APP_DIR}/network/vandana-network-recover.sh" "$BACKUP_DIR" || true
     exit 1
 }
 trap rollback_on_error ERR
 
 echo "[2/5] Rendering hostapd, dnsmasq, nftables, and nginx configs..."
-mkdir -p /etc/airfi-gaming /var/lib/airfi-gaming /var/log/airfi-gaming /etc/nftables.d
+mkdir -p /etc/vandana-gaming /var/lib/vandana-gaming /var/log/vandana-gaming /etc/nftables.d
 
 sed \
     -e "s|__AP_INTERFACE__|${AP_INTERFACE}|g" \
@@ -98,8 +98,8 @@ sed \
     -e "s|__AP_CHANNEL__|${AP_CHANNEL}|g" \
     -e "s|__AP_MAX_CLIENTS__|${AP_MAX_CLIENTS}|g" \
     -e "s|__AP_WPA_PASSPHRASE__|${AP_WPA_PASSPHRASE}|g" \
-    "${APP_DIR}/network/hostapd.conf.template" > /etc/airfi-gaming/hostapd.conf
-chmod 600 /etc/airfi-gaming/hostapd.conf
+    "${APP_DIR}/network/hostapd.conf.template" > /etc/vandana-gaming/hostapd.conf
+chmod 600 /etc/vandana-gaming/hostapd.conf
 
 sed \
     -e "s|__AP_INTERFACE__|${AP_INTERFACE}|g" \
@@ -109,7 +109,7 @@ sed \
     -e "s|__DHCP_LEASE_TIME__|${DHCP_LEASE_TIME}|g" \
     -e "s|__AP_GATEWAY_IP__|${AP_GATEWAY_IP}|g" \
     -e "s|__PORTAL_HOSTNAME__|${PORTAL_HOSTNAME}|g" \
-    "${APP_DIR}/network/dnsmasq.conf.template" > /etc/airfi-gaming/dnsmasq.conf
+    "${APP_DIR}/network/dnsmasq.conf.template" > /etc/vandana-gaming/dnsmasq.conf
 
 if [[ "${ENABLE_WAN_NAT:-1}" -eq 1 ]]; then
     FORWARD_RULES="iifname \"${AP_INTERFACE}\" oifname \"${WAN_ETH_INTERFACE}\" accept\n        iifname \"${WAN_ETH_INTERFACE}\" oifname \"${AP_INTERFACE}\" ct state established,related accept"
@@ -125,13 +125,13 @@ sed \
     -e "s|__BLOCKED_PORTS__|${BLOCKED_PASSENGER_PORTS:-22,8080,8443,9090}|g" \
     -e "s|__FORWARD_RULES__|${FORWARD_RULES}|g" \
     -e "s|__NAT_RULES__|${NAT_RULES}|g" \
-    "${APP_DIR}/network/nftables-airfi.conf.template" > /etc/nftables.d/airfi-gaming.nft
+    "${APP_DIR}/network/nftables-vandana.conf.template" > /etc/nftables.d/vandana-gaming.nft
 
 sed \
     -e "s|__AP_GATEWAY_IP__|${AP_GATEWAY_IP}|g" \
     -e "s|__PORTAL_HOSTNAME__|${PORTAL_HOSTNAME}|g" \
-    "${APP_DIR}/network/nginx-airfi-gaming.conf.template" > /etc/nginx/sites-available/airfi-gaming
-ln -sfn /etc/nginx/sites-available/airfi-gaming /etc/nginx/sites-enabled/airfi-gaming
+    "${APP_DIR}/network/nginx-vandana-gaming.conf.template" > /etc/nginx/sites-available/vandana-gaming
+ln -sfn /etc/nginx/sites-available/vandana-gaming /etc/nginx/sites-enabled/vandana-gaming
 
 echo "[3/5] Assigning gateway IP ${AP_GATEWAY_IP}/24 to ${AP_INTERFACE} (Ethernet untouched)..."
 ip link set "$AP_INTERFACE" up
@@ -139,16 +139,16 @@ ip addr replace "${AP_GATEWAY_IP}/24" dev "$AP_INTERFACE"
 
 echo "[4/5] Applying isolated nftables tables..."
 if command -v nft >/dev/null 2>&1; then
-    nft delete table inet airfi_gaming 2>/dev/null || true
-    nft delete table ip airfi_nat 2>/dev/null || true
-    nft -f /etc/nftables.d/airfi-gaming.nft
+    nft delete table inet vandana_gaming 2>/dev/null || true
+    nft delete table ip vandana_nat 2>/dev/null || true
+    nft -f /etc/nftables.d/vandana-gaming.nft
 fi
 
 echo "[5/5] Validating nginx and starting hostapd/dnsmasq..."
 nginx -t
 systemctl reload nginx || systemctl restart nginx
-hostapd -B -P /run/airfi-hostapd.pid /etc/airfi-gaming/hostapd.conf
-dnsmasq -C /etc/airfi-gaming/dnsmasq.conf -x /run/airfi-dnsmasq.pid
+hostapd -B -P /run/vandana-hostapd.pid /etc/vandana-gaming/hostapd.conf
+dnsmasq -C /etc/vandana-gaming/dnsmasq.conf -x /run/vandana-dnsmasq.pid
 
 trap - ERR
-echo "SUCCESS: AIRFi_Gaming AP applied on ${AP_INTERFACE} (${AP_GATEWAY_IP}/24). Ethernet ${WAN_ETH_INTERFACE} untouched."
+echo "SUCCESS: Vandana_Gaming AP applied on ${AP_INTERFACE} (${AP_GATEWAY_IP}/24). Ethernet ${WAN_ETH_INTERFACE} untouched."

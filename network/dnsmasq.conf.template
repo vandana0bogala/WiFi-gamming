@@ -1,4 +1,4 @@
-# AIRFi Passenger DHCP & Local DNS Template (dnsmasq)
+# Vandana Passenger DHCP & Local DNS Template (dnsmasq)
 # Bound STRICTLY to the passenger AP interface so Ethernet / remote-agent networking is untouched.
 
 interface=__AP_INTERFACE__
@@ -10,18 +10,18 @@ dhcp-range=__DHCP_RANGE_START__,__DHCP_RANGE_END__,__AP_NETMASK__,__DHCP_LEASE_T
 dhcp-option=option:router,__AP_GATEWAY_IP__
 dhcp-option=option:dns-server,__AP_GATEWAY_IP__
 dhcp-authoritative
-dhcp-leasefile=/var/lib/airfi-gaming/dnsmasq.leases
+dhcp-leasefile=/var/lib/vandana-gaming/dnsmasq.leases
 
 # Local portal hostname resolution (always works even when WAN is offline!)
 address=/__PORTAL_HOSTNAME__/__AP_GATEWAY_IP__
-address=/airfi.local/__AP_GATEWAY_IP__
+address=/vandana.local/__AP_GATEWAY_IP__
 
 # Do not read /etc/hosts or send short queries upstream
 domain-needed
 bogus-priv
 no-negcache
-local=/airfi.in/
+local=/vandana.local/
 
 # Log DHCP assignments compactly (no secrets)
 log-dhcp
-log-facility=/var/log/airfi-gaming/dnsmasq.log
+log-facility=/var/log/vandana-gaming/dnsmasq.log

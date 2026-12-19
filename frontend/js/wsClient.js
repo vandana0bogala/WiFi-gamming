@@ -1,7 +1,7 @@
 (function (global) {
   'use strict';
 
-  class AIRFiWsClient {
+  class VandanaWsClient {
     constructor(onMessage, onStatus) {
       this.onMessage = onMessage;
       this.onStatus = onStatus;
@@ -110,5 +110,5 @@
     }
   }
 
-  global.AIRFiWsClient = AIRFiWsClient;
+  global.VandanaWsClient = VandanaWsClient;
 })(window);

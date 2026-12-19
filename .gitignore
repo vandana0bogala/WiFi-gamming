@@ -9,12 +9,12 @@ logs/
 *.tar.gz
 *.sha256
 .env
-config/airfi-gaming.env
+config/vandana-gaming.env
 config/network.conf
 network/hostapd.conf
 network/dnsmasq.conf
-network/nginx-airfi-gaming.conf
-network/nftables-airfi.conf
+network/nginx-vandana-gaming.conf
+network/nftables-vandana.conf
 backups/
 diagnostics-out/
 .DS_Store

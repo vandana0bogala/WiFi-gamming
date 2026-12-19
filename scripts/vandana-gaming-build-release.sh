@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
-# AIRFi Gaming Hub – Reproducible Release Package Builder
+# Vandana Wi-Fi Gaming Hub – Reproducible Release Package Builder
 # Produces:
-#   releases/airfi-gaming-v<version>.tar.gz
-#   releases/airfi-gaming-v<version>.sha256
+#   releases/vandana-gaming-v<version>.tar.gz
+#   releases/vandana-gaming-v<version>.sha256
 
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
 VERSION="$(tr -d '[:space:]' < "${ROOT_DIR}/VERSION")"
-PKG_NAME="airfi-gaming-v${VERSION}"
+PKG_NAME="vandana-gaming-v${VERSION}"
 OUT_DIR="${ROOT_DIR}/releases"
-STAGE="$(mktemp -d /tmp/airfi-release.XXXXXX)"
+STAGE="$(mktemp -d /tmp/vandana-release.XXXXXX)"
 
 cleanup() { rm -rf "$STAGE"; }
 trap cleanup EXIT
@@ -29,12 +29,12 @@ tar -C "$ROOT_DIR" \
     --exclude='node_modules' \
     --exclude='*.db' \
     --exclude='*.db-*' \
-    --exclude='config/airfi-gaming.env' \
+    --exclude='config/vandana-gaming.env' \
     --exclude='config/network.conf' \
     --exclude='network/hostapd.conf' \
     --exclude='network/dnsmasq.conf' \
-    --exclude='network/nginx-airfi-gaming.conf' \
-    --exclude='network/nftables-airfi.conf' \
+    --exclude='network/nginx-vandana-gaming.conf' \
+    --exclude='network/nftables-vandana.conf' \
     -cf - . | tar -C "${STAGE}/${PKG_NAME}" -xf -
 
 find "${STAGE}/${PKG_NAME}" -type f -name '*.sh' -exec chmod 755 {} +

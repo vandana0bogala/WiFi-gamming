@@ -1,4 +1,4 @@
-/* AIRFi Shared Lightweight Game Runtime (HTML5 Canvas 2D, zero external deps).
+/* Vandana Shared Lightweight Game Runtime (HTML5 Canvas 2D, zero external deps).
  * A local vendored Phaser 3 build can be added under frontend/assets/vendor/ if needed later,
  * without changing the backend WebSocket protocol.
  */
@@ -33,5 +33,5 @@
     return node;
   }
 
-  global.AIRFiGames = { registerGame, createGameView, createHiDpiCanvas, el };
+  global.VandanaGames = { registerGame, createGameView, createHiDpiCanvas, el };
 })(window);

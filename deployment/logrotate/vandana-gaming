@@ -1,4 +1,4 @@
-/var/log/airfi-gaming/*.log {
+/var/log/vandana-gaming/*.log {
     daily
     missingok
     rotate 7
@@ -6,7 +6,7 @@
     delaycompress
     notifempty
     maxsize 10M
-    create 0640 airfi-gaming airfi-gaming
+    create 0640 vandana-gaming vandana-gaming
     sharedscripts
     postrotate
         if [ -f /run/nginx.pid ]; then

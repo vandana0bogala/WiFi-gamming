@@ -1,22 +1,22 @@
 #!/usr/bin/env bash
-# AIRFi Gaming Hub – Safe Atomic Update with Automatic Rollback
-# Usage: sudo bash scripts/airfi-gaming-update.sh /path/to/airfi-gaming-vX.Y.Z.tar.gz
+# Vandana Wi-Fi Gaming Hub – Safe Atomic Update with Automatic Rollback
+# Usage: sudo bash scripts/vandana-gaming-update.sh /path/to/vandana-gaming-vX.Y.Z.tar.gz
 
 set -euo pipefail
 
 PKG="${1:-}"
-BASE_DIR="/opt/airfi-gaming"
+BASE_DIR="/opt/vandana-gaming"
 RELEASES_DIR="${BASE_DIR}/releases"
 CURRENT_LINK="${BASE_DIR}/current"
 PREVIOUS_LINK="${BASE_DIR}/previous"
-ETC_DIR="/etc/airfi-gaming"
+ETC_DIR="/etc/vandana-gaming"
 
 if [[ $EUID -ne 0 ]]; then
     echo "ERROR: Run as root (sudo)." >&2
     exit 1
 fi
 if [[ -z "$PKG" || ! -f "$PKG" ]]; then
-    echo "Usage: sudo bash $0 /path/to/airfi-gaming-vX.Y.Z.tar.gz" >&2
+    echo "Usage: sudo bash $0 /path/to/vandana-gaming-vX.Y.Z.tar.gz" >&2
     exit 1
 fi
 
@@ -28,7 +28,7 @@ else
     echo "[1/5] No .sha256 sidecar found; skipping checksum verification."
 fi
 
-TMP_STAGE="$(mktemp -d /tmp/airfi-update.XXXXXX)"
+TMP_STAGE="$(mktemp -d /tmp/vandana-update.XXXXXX)"
 cleanup() { rm -rf "$TMP_STAGE"; }
 trap cleanup EXIT
 
@@ -55,27 +55,27 @@ if [[ -n "$OLD_TARGET" && -d "$OLD_TARGET" ]]; then
 fi
 ln -sfn "$NEW_RELEASE_DIR" "$CURRENT_LINK"
 
-# Update systemd unit files (never touching remote-agent.service or /etc/airfi-gaming/* configs)
+# Update systemd unit files (never touching remote-agent.service or /etc/vandana-gaming/* configs)
 NODE_BIN="$(command -v node)"
 if command -v systemctl >/dev/null 2>&1; then
     echo "[4/5] Reloading systemd units and restarting gaming services..."
-    sed "s|/usr/bin/node|${NODE_BIN}|g" "${CURRENT_LINK}/deployment/systemd/airfi-gaming.service" \
-        > /etc/systemd/system/airfi-gaming.service
-    cp "${CURRENT_LINK}/deployment/systemd/airfi-gaming-monitor.service" /etc/systemd/system/airfi-gaming-monitor.service
+    sed "s|/usr/bin/node|${NODE_BIN}|g" "${CURRENT_LINK}/deployment/systemd/vandana-gaming.service" \
+        > /etc/systemd/system/vandana-gaming.service
+    cp "${CURRENT_LINK}/deployment/systemd/vandana-gaming-monitor.service" /etc/systemd/system/vandana-gaming-monitor.service
     systemctl daemon-reload
-    systemctl restart airfi-gaming.service airfi-gaming-monitor.service
+    systemctl restart vandana-gaming.service vandana-gaming-monitor.service
 fi
 
 echo "[5/5] Verifying health of v${NEW_VERSION}..."
 sleep 2
-if bash "${CURRENT_LINK}/scripts/airfi-gaming-health.sh" >/dev/null 2>&1; then
-    echo "SUCCESS: Updated to AIRFi Gaming Hub v${NEW_VERSION}."
+if bash "${CURRENT_LINK}/scripts/vandana-gaming-health.sh" >/dev/null 2>&1; then
+    echo "SUCCESS: Updated to Vandana Wi-Fi Gaming Hub v${NEW_VERSION}."
     # Retain only the 3 most recent release directories to preserve eMMC/microSD space
     ls -1dt "${RELEASES_DIR}"/v* 2>/dev/null | tail -n +4 | xargs -r rm -rf || true
 else
     echo "ERROR: Health check failed after update! Rolling back automatically..." >&2
     if [[ -n "$OLD_TARGET" && -d "$OLD_TARGET" ]]; then
-        bash "${OLD_TARGET}/scripts/airfi-gaming-rollback.sh"
+        bash "${OLD_TARGET}/scripts/vandana-gaming-rollback.sh"
     fi
     exit 1
 fi

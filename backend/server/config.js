@@ -31,7 +31,7 @@ function intEnv(key, fallback, min = 0, max = Number.MAX_SAFE_INTEGER) {
 }
 
 function loadConfig(overrides = {}) {
-  loadEnvFile(path.join(ROOT_DIR, 'config', 'airfi-gaming.env'));
+  loadEnvFile(path.join(ROOT_DIR, 'config', 'vandana-gaming.env'));
 
   const versionPath = path.join(ROOT_DIR, 'VERSION');
   const version = fs.existsSync(versionPath)
@@ -44,39 +44,39 @@ function loadConfig(overrides = {}) {
   const quizBankPath = overrides.quizBankPath || path.join(ROOT_DIR, 'config', 'quiz-questions.json');
   const quizBank = JSON.parse(fs.readFileSync(quizBankPath, 'utf8'));
 
-  const dataDir = overrides.dataDir || process.env.AIRFI_DATA_DIR || path.join(ROOT_DIR, 'data');
+  const dataDir = overrides.dataDir || process.env.VANDANA_DATA_DIR || path.join(ROOT_DIR, 'data');
 
   return {
     rootDir: ROOT_DIR,
     version,
-    env: overrides.env || process.env.AIRFI_ENV || 'development',
-    host: overrides.host || process.env.AIRFI_HOST || '127.0.0.1',
-    port: overrides.port !== undefined ? overrides.port : intEnv('AIRFI_PORT', 3000, 0, 65535),
-    trustProxy: (process.env.AIRFI_TRUST_PROXY || 'true') === 'true',
+    env: overrides.env || process.env.VANDANA_ENV || 'development',
+    host: overrides.host || process.env.VANDANA_HOST || '127.0.0.1',
+    port: overrides.port !== undefined ? overrides.port : intEnv('VANDANA_PORT', 3000, 0, 65535),
+    trustProxy: (process.env.VANDANA_TRUST_PROXY || 'true') === 'true',
 
-    portalUrl: process.env.AIRFI_PORTAL_URL || 'http://192.168.50.1',
-    portalHostname: process.env.AIRFI_PORTAL_HOSTNAME || 'play.airfi.in',
-    wifiSsid: process.env.AIRFI_WIFI_SSID || 'AIRFi_Gaming',
-    busId: process.env.AIRFI_BUS_ID || 'UNASSIGNED',
+    portalUrl: process.env.VANDANA_PORTAL_URL || 'http://192.168.50.1',
+    portalHostname: process.env.VANDANA_PORTAL_HOSTNAME || 'play.vandana.local',
+    wifiSsid: process.env.VANDANA_WIFI_SSID || 'Vandana_Gaming',
+    busId: process.env.VANDANA_BUS_ID || 'UNASSIGNED',
 
     dataDir,
-    dbPath: overrides.dbPath || process.env.AIRFI_DB_PATH || path.join(dataDir, 'airfi-gaming.db'),
-    dbDriver: overrides.dbDriver || process.env.AIRFI_DB_DRIVER || 'auto',
-    logDir: process.env.AIRFI_LOG_DIR || path.join(ROOT_DIR, 'logs'),
-    logLevel: overrides.logLevel || process.env.AIRFI_LOG_LEVEL || 'info',
-    telemetryFile: overrides.telemetryFile || process.env.AIRFI_TELEMETRY_FILE || path.join(dataDir, 'telemetry.json'),
+    dbPath: overrides.dbPath || process.env.VANDANA_DB_PATH || path.join(dataDir, 'vandana-gaming.db'),
+    dbDriver: overrides.dbDriver || process.env.VANDANA_DB_DRIVER || 'auto',
+    logDir: process.env.VANDANA_LOG_DIR || path.join(ROOT_DIR, 'logs'),
+    logLevel: overrides.logLevel || process.env.VANDANA_LOG_LEVEL || 'info',
+    telemetryFile: overrides.telemetryFile || process.env.VANDANA_TELEMETRY_FILE || path.join(dataDir, 'telemetry.json'),
 
-    maxClients: overrides.maxClients || intEnv('AIRFI_MAX_CLIENTS', gamesConfig.maxSimultaneousPlayers || 20, 2, 100),
-    maxWsConnections: overrides.maxWsConnections || intEnv('AIRFI_MAX_WS_CONNECTIONS', 32, 2, 200),
-    maxRooms: overrides.maxRooms || intEnv('AIRFI_MAX_ROOMS', 12, 1, 50),
-    sessionTtlMs: overrides.sessionTtlMs || intEnv('AIRFI_SESSION_TTL_MS', 4 * 60 * 60 * 1000, 60000),
-    wsHeartbeatMs: overrides.wsHeartbeatMs || intEnv('AIRFI_WS_HEARTBEAT_MS', 15000, 1000),
-    wsTimeoutMs: overrides.wsTimeoutMs || intEnv('AIRFI_WS_TIMEOUT_MS', 45000, 3000),
-    rateLimitHttpPerMin: overrides.rateLimitHttpPerMin || intEnv('AIRFI_RATE_LIMIT_HTTP_PER_MIN', 180, 10),
-    rateLimitWsMsgPerSec: overrides.rateLimitWsMsgPerSec || intEnv('AIRFI_RATE_LIMIT_WS_MSG_PER_SEC', 25, 2),
+    maxClients: overrides.maxClients || intEnv('VANDANA_MAX_CLIENTS', gamesConfig.maxSimultaneousPlayers || 20, 2, 100),
+    maxWsConnections: overrides.maxWsConnections || intEnv('VANDANA_MAX_WS_CONNECTIONS', 32, 2, 200),
+    maxRooms: overrides.maxRooms || intEnv('VANDANA_MAX_ROOMS', 12, 1, 50),
+    sessionTtlMs: overrides.sessionTtlMs || intEnv('VANDANA_SESSION_TTL_MS', 4 * 60 * 60 * 1000, 60000),
+    wsHeartbeatMs: overrides.wsHeartbeatMs || intEnv('VANDANA_WS_HEARTBEAT_MS', 15000, 1000),
+    wsTimeoutMs: overrides.wsTimeoutMs || intEnv('VANDANA_WS_TIMEOUT_MS', 45000, 3000),
+    rateLimitHttpPerMin: overrides.rateLimitHttpPerMin || intEnv('VANDANA_RATE_LIMIT_HTTP_PER_MIN', 180, 10),
+    rateLimitWsMsgPerSec: overrides.rateLimitWsMsgPerSec || intEnv('VANDANA_RATE_LIMIT_WS_MSG_PER_SEC', 25, 2),
     internalMetricsToken: overrides.internalMetricsToken !== undefined
       ? overrides.internalMetricsToken
-      : (process.env.AIRFI_INTERNAL_METRICS_TOKEN || ''),
+      : (process.env.VANDANA_INTERNAL_METRICS_TOKEN || ''),
 
     gamesConfig,
     quizBank,

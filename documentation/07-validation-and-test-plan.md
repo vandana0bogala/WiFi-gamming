@@ -15,7 +15,7 @@ npm run loadtest  # 20 simultaneous WebSocket clients across Snake (6), Racing (
 | # | Test Case | Target Threshold | Actual Measurement | Status |
 |---|---|---|---|---|
 | 1 | Auto-start after reboot | Portal & backend live within 60s of power-on | *PENDING* | PENDING |
-| 2 | Passenger Wi-Fi `AIRFi_Gaming` | Broadcast active, WPA2 connects cleanly | *PENDING* | PENDING |
+| 2 | Passenger Wi-Fi `Vandana_Gaming` | Broadcast active, WPA2 connects cleanly | *PENDING* | PENDING |
 | 3 | 20 concurrent smartphones | 20/20 connected, `station dump` count = 20 | *PENDING* | PENDING |
 | 4 | Local portal load time | `< 2s` on mid-range Android & iOS | *PENDING* | PENDING |
 | 5 | Concurrent multiplayer (all 4 games) | Snake(6)+Racing(6)+Quiz(4)+XO(2+2) smooth | *PENDING* | PENDING |

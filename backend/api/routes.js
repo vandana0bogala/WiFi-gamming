@@ -11,7 +11,7 @@ function createRouteRegistrar({ config, repo, playerManager, roomManager, hub, s
       const mem = process.memoryUsage();
       ctx.json(200, {
         status: 'ok',
-        service: 'airfi-gaming',
+        service: 'vandana-gaming',
         version: config.version,
         uptimeSec: Math.round((Date.now() - startedAt) / 1000),
         wsConnections: hub.getConnectionCount(),
@@ -24,7 +24,7 @@ function createRouteRegistrar({ config, repo, playerManager, roomManager, hub, s
     // Portal bootstrap info
     router.get('/api/info', (ctx) => {
       ctx.json(200, {
-        brand: 'AIRFi',
+        brand: 'Vandana',
         product: 'Commercial Bus Wi-Fi Gaming Hub',
         version: config.version,
         wifiSsid: config.wifiSsid,

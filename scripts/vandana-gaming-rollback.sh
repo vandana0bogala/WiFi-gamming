@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# AIRFi Gaming Hub – Rollback to Previous Working Release
+# Vandana Wi-Fi Gaming Hub – Rollback to Previous Working Release
 
 set -euo pipefail
 
-BASE_DIR="/opt/airfi-gaming"
+BASE_DIR="/opt/vandana-gaming"
 CURRENT_LINK="${BASE_DIR}/current"
 PREVIOUS_LINK="${BASE_DIR}/previous"
 
@@ -27,11 +27,11 @@ echo "Rolling back ${CURRENT_LINK} -> ${TARGET}..."
 ln -sfn "$TARGET" "$CURRENT_LINK"
 
 if command -v systemctl >/dev/null 2>&1; then
-    systemctl restart airfi-gaming.service airfi-gaming-monitor.service
+    systemctl restart vandana-gaming.service vandana-gaming-monitor.service
 fi
 
 sleep 2
-if bash "${CURRENT_LINK}/scripts/airfi-gaming-health.sh"; then
+if bash "${CURRENT_LINK}/scripts/vandana-gaming-health.sh"; then
     echo "SUCCESS: Rolled back to $(cat "${TARGET}/VERSION" 2>/dev/null || basename "$TARGET")."
 else
     echo "ERROR: Rolled back release failed health check!" >&2

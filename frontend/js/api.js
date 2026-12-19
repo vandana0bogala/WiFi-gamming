@@ -19,7 +19,7 @@
     return data;
   }
 
-  global.AIRFiAPI = {
+  global.VandanaAPI = {
     getInfo: () => request('/api/info'),
     getGames: () => request('/api/games'),
     getRooms: (gameId) => request('/api/rooms' + (gameId ? `?gameId=${encodeURIComponent(gameId)}` : '')),

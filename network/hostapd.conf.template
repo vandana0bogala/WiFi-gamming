@@ -1,5 +1,5 @@
-# AIRFi Passenger Wi-Fi Access Point Template (hostapd)
-# Rendered safely by network/airfi-network-apply.sh ONLY after verifying AP mode via `iw list`.
+# Vandana Passenger Wi-Fi Access Point Template (hostapd)
+# Rendered safely by network/vandana-network-apply.sh ONLY after verifying AP mode via `iw list`.
 # Never commit a rendered hostapd.conf containing a real WPA passphrase.
 
 interface=__AP_INTERFACE__

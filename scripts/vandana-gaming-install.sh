@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# AIRFi Gaming Hub – Idempotent Installer
-# Usage: sudo bash scripts/airfi-gaming-install.sh [--skip-apt] [--with-network]
+# Vandana Wi-Fi Gaming Hub – Idempotent Installer
+# Usage: sudo bash scripts/vandana-gaming-install.sh [--skip-apt] [--with-network]
 #
 # Safety guarantees:
 # - Never disables or modifies remote-agent.service
-# - Never overwrites existing /etc/airfi-gaming/* configuration files
+# - Never overwrites existing /etc/vandana-gaming/* configuration files
 # - Does NOT activate hostapd/dnsmasq/nftables unless --with-network is explicitly passed
 
 set -euo pipefail
@@ -13,14 +13,14 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SRC_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 VERSION="$(tr -d '[:space:]' < "${SRC_ROOT}/VERSION" 2>/dev/null || echo 1.0.0)"
 
-BASE_DIR="/opt/airfi-gaming"
+BASE_DIR="/opt/vandana-gaming"
 RELEASES_DIR="${BASE_DIR}/releases"
 RELEASE_DIR="${RELEASES_DIR}/v${VERSION}"
 CURRENT_LINK="${BASE_DIR}/current"
-ETC_DIR="/etc/airfi-gaming"
-DATA_DIR="/var/lib/airfi-gaming"
-LOG_DIR="/var/log/airfi-gaming"
-SERVICE_USER="airfi-gaming"
+ETC_DIR="/etc/vandana-gaming"
+DATA_DIR="/var/lib/vandana-gaming"
+LOG_DIR="/var/log/vandana-gaming"
+SERVICE_USER="vandana-gaming"
 REPORT_FILE="${DATA_DIR}/install-report.txt"
 
 SKIP_APT=0
@@ -38,7 +38,7 @@ if [[ $EUID -ne 0 ]]; then
     exit 1
 fi
 
-echo "=== AIRFi Gaming Hub Installer v${VERSION} ==="
+echo "=== Vandana Wi-Fi Gaming Hub Installer v${VERSION} ==="
 
 OS_NAME="$(grep '^PRETTY_NAME=' /etc/os-release 2>/dev/null | cut -d= -f2- | tr -d '"' || echo unknown)"
 ARCH="$(uname -m)"
@@ -117,10 +117,10 @@ find "$RELEASE_DIR" -type f -name '*.sh' -exec chmod 755 {} +
 ln -sfn "$RELEASE_DIR" "$CURRENT_LINK"
 
 echo "[4/7] Preparing configuration templates (preserving existing configs)..."
-if [[ ! -f "${ETC_DIR}/airfi-gaming.env" ]]; then
-    cp "${CURRENT_LINK}/config/airfi-gaming.env.example" "${ETC_DIR}/airfi-gaming.env"
-    chmod 640 "${ETC_DIR}/airfi-gaming.env"
-    chown root:"$SERVICE_USER" "${ETC_DIR}/airfi-gaming.env"
+if [[ ! -f "${ETC_DIR}/vandana-gaming.env" ]]; then
+    cp "${CURRENT_LINK}/config/vandana-gaming.env.example" "${ETC_DIR}/vandana-gaming.env"
+    chmod 640 "${ETC_DIR}/vandana-gaming.env"
+    chown root:"$SERVICE_USER" "${ETC_DIR}/vandana-gaming.env"
 fi
 if [[ ! -f "${ETC_DIR}/network.conf" ]]; then
     cp "${CURRENT_LINK}/config/network.conf.example" "${ETC_DIR}/network.conf"
@@ -137,39 +137,39 @@ chown -R root:root "$RELEASE_DIR"
 
 echo "[5/7] Installing systemd units and logrotate policy..."
 if command -v systemctl >/dev/null 2>&1; then
-    sed "s|/usr/bin/node|${NODE_BIN}|g" "${CURRENT_LINK}/deployment/systemd/airfi-gaming.service" \
-        > /etc/systemd/system/airfi-gaming.service
-    cp "${CURRENT_LINK}/deployment/systemd/airfi-gaming-monitor.service" /etc/systemd/system/airfi-gaming-monitor.service
-    cp "${CURRENT_LINK}/deployment/systemd/airfi-gaming-network.service" /etc/systemd/system/airfi-gaming-network.service
+    sed "s|/usr/bin/node|${NODE_BIN}|g" "${CURRENT_LINK}/deployment/systemd/vandana-gaming.service" \
+        > /etc/systemd/system/vandana-gaming.service
+    cp "${CURRENT_LINK}/deployment/systemd/vandana-gaming-monitor.service" /etc/systemd/system/vandana-gaming-monitor.service
+    cp "${CURRENT_LINK}/deployment/systemd/vandana-gaming-network.service" /etc/systemd/system/vandana-gaming-network.service
     systemctl daemon-reload
-    systemctl enable airfi-gaming.service airfi-gaming-monitor.service
-    systemctl restart airfi-gaming.service airfi-gaming-monitor.service
+    systemctl enable vandana-gaming.service vandana-gaming-monitor.service
+    systemctl restart vandana-gaming.service vandana-gaming-monitor.service
 fi
 if [[ -d /etc/logrotate.d ]]; then
-    cp "${CURRENT_LINK}/deployment/logrotate/airfi-gaming" /etc/logrotate.d/airfi-gaming
+    cp "${CURRENT_LINK}/deployment/logrotate/vandana-gaming" /etc/logrotate.d/vandana-gaming
 fi
 
 if [[ "$WITH_NETWORK" -eq 1 ]]; then
     echo "[6/7] Applying passenger Wi-Fi network configuration (--with-network)..."
-    bash "${CURRENT_LINK}/network/airfi-network-apply.sh"
+    bash "${CURRENT_LINK}/network/vandana-network-apply.sh"
     if command -v systemctl >/dev/null 2>&1; then
-        systemctl enable airfi-gaming-network.service
+        systemctl enable vandana-gaming-network.service
     fi
 else
-    echo "[6/7] Skipping AP network activation (edit ${ETC_DIR}/network.conf and run network/airfi-network-apply.sh after Wi-Fi audit)."
+    echo "[6/7] Skipping AP network activation (edit ${ETC_DIR}/network.conf and run network/vandana-network-apply.sh after Wi-Fi audit)."
 fi
 
 echo "[7/7] Running post-install health check..."
 sleep 2
 HEALTH_STATUS="skipped"
-if bash "${CURRENT_LINK}/scripts/airfi-gaming-health.sh" >/dev/null 2>&1; then
+if bash "${CURRENT_LINK}/scripts/vandana-gaming-health.sh" >/dev/null 2>&1; then
     HEALTH_STATUS="PASS"
 else
     HEALTH_STATUS="FAIL"
 fi
 
 cat > "$REPORT_FILE" <<EOF
-AIRFi Gaming Hub Installation Report
+Vandana Wi-Fi Gaming Hub Installation Report
 Timestamp: $(date -u '+%Y-%m-%dT%H:%M:%SZ')
 Version: ${VERSION}
 Install Path: ${CURRENT_LINK} -> ${RELEASE_DIR}
@@ -186,4 +186,4 @@ EOF
 chown "${SERVICE_USER}:${SERVICE_USER}" "$REPORT_FILE" || true
 
 cat "$REPORT_FILE"
-[[ "$HEALTH_STATUS" == "PASS" ]] || echo "WARNING: Health check returned FAIL — run scripts/airfi-gaming-status.sh for details."
+[[ "$HEALTH_STATUS" == "PASS" ]] || echo "WARNING: Health check returned FAIL — run scripts/vandana-gaming-status.sh for details."

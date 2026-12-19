@@ -1,0 +1,17 @@
+[Unit]
+Description=Vandana Passenger Wi-Fi AP & Isolated Network Setup (Opt-In)
+# Enable ONLY after running diagnostics/vandana-hardware-audit.sh on the Banana Pi
+# and configuring /etc/vandana-gaming/network.conf with verified AP_INTERFACE & WAN_ETH_INTERFACE.
+After=network-online.target
+Wants=network-online.target
+Before=vandana-gaming.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/opt/vandana-gaming/current/network/vandana-network-apply.sh
+ExecStop=/opt/vandana-gaming/current/network/vandana-network-recover.sh
+TimeoutStartSec=45
+
+[Install]
+WantedBy=multi-user.target

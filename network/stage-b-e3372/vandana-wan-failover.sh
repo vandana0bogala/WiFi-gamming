@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# AIRFi Stage B WAN Detection & Optional Failover Manager (Ethernet + Huawei E3372)
+# Vandana Stage B WAN Detection & Optional Failover Manager (Ethernet + Huawei E3372)
 # Safe by default: if E3372_ENABLED != 1 or no modem is attached, NEVER modifies routes.
 
 set -euo pipefail
 
-POLICY_FILE="/etc/airfi-gaming/e3372-policy.conf"
-STATUS_FILE="/var/lib/airfi-gaming/wan-status.json"
+POLICY_FILE="/etc/vandana-gaming/e3372-policy.conf"
+STATUS_FILE="/var/lib/vandana-gaming/wan-status.json"
 DRY_RUN=0
 
 if [[ "${1:-}" == "--check" ]]; then

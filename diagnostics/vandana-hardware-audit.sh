@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# AIRFi Hardware, OS, Wi-Fi & Connect AIRFi Remote Agent Audit Script
+# Vandana Hardware, OS, Wi-Fi & Connect AIRFi Remote Agent Audit Script
 # Non-destructive: read-only inspection only. Does NOT modify system configuration,
 # install packages, restart services, or print Wi-Fi passphrases / secrets.
 #
 # Run on the actual Banana Pi BPI-M4 via Connect AIRFi remote shell or SSH:
-#   bash diagnostics/airfi-hardware-audit.sh
+#   bash diagnostics/vandana-hardware-audit.sh
 # Optional: save output to a file:
-#   bash diagnostics/airfi-hardware-audit.sh | tee /tmp/airfi-bpi-audit.txt
+#   bash diagnostics/vandana-hardware-audit.sh | tee /tmp/vandana-bpi-audit.txt
 
 set -u
 
@@ -32,7 +32,7 @@ run_cmd() {
     fi
 }
 
-printf 'AIRFi Banana Pi BPI-M4 Hardware & OS Audit\n'
+printf 'Vandana Wi-Fi Gaming Hub — Banana Pi BPI-M4 Hardware & OS Audit\n'
 printf 'Timestamp (UTC): %s\n' "$(date -u '+%Y-%m-%dT%H:%M:%SZ')"
 printf 'Hostname: %s\n' "$(hostname 2>/dev/null || echo unknown)"
 

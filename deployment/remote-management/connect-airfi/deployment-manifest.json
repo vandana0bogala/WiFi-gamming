@@ -1,0 +1,32 @@
+{
+  "product": "vandana-gaming-hub",
+  "productName": "Vandana Wi-Fi Gaming Hub",
+  "owner": "Vandana",
+  "vendor": "Vandana (Independent Project)",
+  "version": "1.0.0",
+  "remoteManagementChannel": "Connect AIRFi (external deployment channel only — not product owner)",
+  "targetHardware": "Banana Pi BPI-M4 (2GB RAM)",
+  "installPath": "/opt/vandana-gaming",
+  "configPath": "/etc/vandana-gaming",
+  "dataPath": "/var/lib/vandana-gaming",
+  "logPath": "/var/log/vandana-gaming",
+  "services": [
+    "vandana-gaming.service",
+    "vandana-gaming-monitor.service",
+    "vandana-gaming-network.service (opt-in after Wi-Fi AP validation)"
+  ],
+  "protectedServices": [
+    "remote-agent.service"
+  ],
+  "deploymentCommands": {
+    "audit": "bash diagnostics/vandana-hardware-audit.sh --output /tmp/vandana-bpi-audit.txt",
+    "install": "sudo bash scripts/vandana-gaming-install.sh",
+    "update": "sudo bash scripts/vandana-gaming-update.sh <release.tar.gz>",
+    "status": "sudo bash scripts/vandana-gaming-status.sh",
+    "health": "sudo bash scripts/vandana-gaming-health.sh",
+    "diagnostics": "sudo bash scripts/vandana-gaming-diagnostics.sh",
+    "collectLogs": "sudo bash scripts/vandana-gaming-collect-logs.sh",
+    "rollback": "sudo bash scripts/vandana-gaming-rollback.sh"
+  },
+  "note": "Uses only standard file-transfer and remote shell execution. Does not require or assume undocumented Connect AIRFi APIs."
+}

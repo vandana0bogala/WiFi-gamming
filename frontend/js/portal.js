@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  const STORAGE_KEY = 'airfi_player_session_v1';
+  const STORAGE_KEY = 'vandana_player_session_v1';
   const GAME_ICONS = {
     snake: 'S',
     racing: 'R',
@@ -67,7 +67,7 @@
   function renderQrBoxes(info) {
     const targetUrl = info?.portalUrl || `${location.protocol}//${location.host}`;
     try {
-      const svg = window.AIRFiQR.renderSvg(targetUrl, 2);
+      const svg = window.VandanaQR.renderSvg(targetUrl, 2);
       $('welcomeQr').innerHTML = svg;
       $('lobbyQr').innerHTML = svg;
     } catch {
@@ -133,7 +133,7 @@
 
   async function refreshLobby() {
     try {
-      const info = await window.AIRFiAPI.getInfo();
+      const info = await window.VandanaAPI.getInfo();
       state.info = info;
       $('statOnline').textContent = info.onlinePlayers;
       $('statRooms').textContent = info.rooms.activeRooms;
@@ -148,7 +148,7 @@
   async function refreshRooms() {
     const list = $('roomsList');
     try {
-      const { rooms } = await window.AIRFiAPI.getRooms();
+      const { rooms } = await window.VandanaAPI.getRooms();
       list.innerHTML = '';
       if (!rooms.length) {
         const empty = document.createElement('div');
@@ -209,7 +209,7 @@
   async function refreshLeaderboard() {
     const body = $('lbBody');
     try {
-      const { entries } = await window.AIRFiAPI.getLeaderboard(state.lbGameFilter);
+      const { entries } = await window.VandanaAPI.getLeaderboard(state.lbGameFilter);
       body.innerHTML = '';
       if (!entries.length) {
         const tr = document.createElement('tr');
@@ -251,7 +251,7 @@
       state.gameView = null;
     }
 
-    const factory = window.AIRFiGames.createGameView(room.gameId);
+    const factory = window.VandanaGames.createGameView(room.gameId);
     if (factory) {
       state.gameView = factory({
         container: $('gameStage'),
@@ -377,7 +377,7 @@
     }
   }
 
-  const wsClient = new window.AIRFiWsClient(handleWsMessage, (status) => {
+  const wsClient = new window.VandanaWsClient(handleWsMessage, (status) => {
     const pill = $('connPill');
     pill.className = 'conn-pill ' + (status === 'online' ? 'online' : status === 'offline' ? 'offline' : '');
     $('connText').textContent = status === 'online' ? 'Live' : status === 'offline' ? 'Offline' : 'Connecting';
@@ -390,7 +390,7 @@
     const raw = $('playerNameInput').value;
     $('nameError').textContent = '';
     try {
-      const { player, token } = await window.AIRFiAPI.registerPlayer(raw);
+      const { player, token } = await window.VandanaAPI.registerPlayer(raw);
       saveSession(player, token);
       wsClient.setAuth(player.playerId, token);
       showView('lobby');
@@ -454,7 +454,7 @@
     const stored = loadStoredSession();
     if (stored?.player?.playerId && stored?.token) {
       try {
-        const res = await window.AIRFiAPI.verifyPlayer(stored.player.playerId, stored.token);
+        const res = await window.VandanaAPI.verifyPlayer(stored.player.playerId, stored.token);
         saveSession(res.player, stored.token);
         wsClient.setAuth(res.player.playerId, stored.token);
         showView('lobby');

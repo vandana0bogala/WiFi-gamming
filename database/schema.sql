@@ -1,4 +1,4 @@
--- AIRFi Commercial Bus Wi-Fi Gaming Hub – SQLite Schema
+-- Vandana Wi-Fi Gaming Hub – SQLite Schema
 -- Tuned for low RAM footprint and crash resilience on Banana Pi BPI-M4 (eMMC / microSD).
 
 PRAGMA journal_mode = WAL;

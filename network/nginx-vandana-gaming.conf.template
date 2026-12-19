@@ -1,7 +1,7 @@
-# AIRFi Gaming Hub – Nginx Reverse Proxy Template
+# Vandana Wi-Fi Gaming Hub – Nginx Reverse Proxy Template
 # Listens ONLY on the passenger AP address (__AP_GATEWAY_IP__:80) so management interfaces stay isolated.
 
-upstream airfi_gaming_backend {
+upstream vandana_gaming_backend {
     server 127.0.0.1:3000;
     keepalive 16;
 }
@@ -13,13 +13,13 @@ map $http_upgrade $connection_upgrade {
 
 server {
     listen __AP_GATEWAY_IP__:80 default_server;
-    server_name __PORTAL_HOSTNAME__ __AP_GATEWAY_IP__ airfi.local _;
+    server_name __PORTAL_HOSTNAME__ __AP_GATEWAY_IP__ vandana.local _;
 
     client_max_body_size 64k;
     server_tokens off;
 
-    access_log /var/log/airfi-gaming/nginx-access.log;
-    error_log  /var/log/airfi-gaming/nginx-error.log warn;
+    access_log /var/log/vandana-gaming/nginx-access.log;
+    error_log  /var/log/vandana-gaming/nginx-error.log warn;
 
     # Block internal/administrative endpoints completely from passenger Wi-Fi
     location ^~ /api/internal/ {
@@ -29,7 +29,7 @@ server {
 
     # WebSocket multiplayer endpoint
     location /ws {
-        proxy_pass http://airfi_gaming_backend;
+        proxy_pass http://vandana_gaming_backend;
         proxy_http_version 1.1;
         proxy_set_header Upgrade $http_upgrade;
         proxy_set_header Connection $connection_upgrade;
@@ -42,7 +42,7 @@ server {
 
     # REST API + Portal + Games + Captive portal probes
     location / {
-        proxy_pass http://airfi_gaming_backend;
+        proxy_pass http://vandana_gaming_backend;
         proxy_http_version 1.1;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;

@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# AIRFi Lightweight Telemetry Collector
+# Vandana Lightweight Telemetry Collector
 # Designed for minimal CPU & flash wear on Banana Pi BPI-M4 2GB RAM:
 # atomically rewrites a single JSON snapshot file.
 
 set -u
 
-OUT_FILE="/var/lib/airfi-gaming/telemetry.json"
+OUT_FILE="/var/lib/vandana-gaming/telemetry.json"
 INTERVAL=0
-CONF="/etc/airfi-gaming/network.conf"
+CONF="/etc/vandana-gaming/network.conf"
 
 if [[ "${1:-}" == "--loop" ]]; then
     INTERVAL="${2:-30}"
@@ -31,7 +31,7 @@ collect_once() {
     mem_avail_kb="$(awk '/^MemAvailable:/ {print $2}' /proc/meminfo 2>/dev/null || echo 0)"
 
     disk_target="/"
-    [[ -d /var/lib/airfi-gaming ]] && disk_target="/var/lib/airfi-gaming"
+    [[ -d /var/lib/vandana-gaming ]] && disk_target="/var/lib/vandana-gaming"
     disk_pct="$(df -P "$disk_target" 2>/dev/null | awk 'NR==2 {gsub(/%/,"",$5); print $5}' | tr -cd '0-9')"
     [[ -z "$disk_pct" ]] && disk_pct=0
 
@@ -52,8 +52,8 @@ collect_once() {
     backend_status="unknown"
     restarts=0
     if [[ -d /run/systemd/system ]] && command -v systemctl >/dev/null 2>&1; then
-        backend_status="$(systemctl is-active airfi-gaming.service 2>/dev/null | head -n 1 || echo inactive)"
-        restarts="$(systemctl show airfi-gaming.service -p NRestarts --value 2>/dev/null | tr -cd '0-9')"
+        backend_status="$(systemctl is-active vandana-gaming.service 2>/dev/null | head -n 1 || echo inactive)"
+        restarts="$(systemctl show vandana-gaming.service -p NRestarts --value 2>/dev/null | tr -cd '0-9')"
         [[ -z "$restarts" ]] && restarts=0
     fi
 

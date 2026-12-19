@@ -75,14 +75,14 @@ function createServerInstance(overrides = {}) {
   }, 5 * 60 * 1000);
   if (maintenanceTimer.unref) maintenanceTimer.unref();
 
-  repo.logEvent('info', 'server', `AIRFi Gaming Hub v${config.version} starting`);
+  repo.logEvent('info', 'server', `Vandana Wi-Fi Gaming Hub v${config.version} starting`);
 
   function start() {
     return new Promise((resolve, reject) => {
       server.once('error', reject);
       server.listen(config.port, config.host, () => {
         const addr = server.address();
-        logger.info('server', 'AIRFi Gaming Hub listening', {
+        logger.info('server', 'Vandana Wi-Fi Gaming Hub listening', {
           version: config.version,
           host: addr.address,
           port: addr.port,

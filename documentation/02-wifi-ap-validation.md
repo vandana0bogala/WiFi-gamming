@@ -36,7 +36,7 @@ Set the regulatory domain to match deployment region (`IN` for India):
 2. Ensure `NetworkManager` / `wpa_supplicant` does **not** manage the AP interface (avoid fighting over `wlan0`).
 3. Run `hostapd` in foreground debug mode against the generated config for an initial 2-minute smoke test before enabling as a daemon:
    ```bash
-   sudo hostapd -dd /etc/airfi-gaming/hostapd.conf
+   sudo hostapd -dd /etc/vandana-gaming/hostapd.conf
    ```
 4. Check `dmesg | tail -n 50` for firmware crashes, SDIO timeouts, or `nl80211` errors.
 
@@ -47,7 +47,7 @@ Set the regulatory domain to match deployment region (`IN` for India):
 
 ## Gate 5: 20-Client Stress & Stability Check
 
-- Connect 20 smartphones (mix of Android & iOS) simultaneously to `AIRFi_Gaming`.
+- Connect 20 smartphones (mix of Android & iOS) simultaneously to `Vandana_Gaming`.
 - Monitor `iw dev <ap_iface> station dump | grep -c '^Station'`.
 - Verify zero kernel oops, zero AP beacon stalls, and acceptable latency (< 50 ms LAN ping to `192.168.50.1`).
 

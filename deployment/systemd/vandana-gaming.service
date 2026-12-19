@@ -1,15 +1,15 @@
 [Unit]
-Description=AIRFi Commercial Bus Wi-Fi Gaming Hub Backend
+Description=Vandana Wi-Fi Gaming Hub Backend
 After=network-online.target local-fs.target
 Wants=network-online.target
 
 [Service]
 Type=simple
-User=airfi-gaming
-Group=airfi-gaming
-WorkingDirectory=/opt/airfi-gaming/current
-EnvironmentFile=-/etc/airfi-gaming/airfi-gaming.env
-ExecStart=/usr/bin/node /opt/airfi-gaming/current/backend/server/index.js
+User=vandana-gaming
+Group=vandana-gaming
+WorkingDirectory=/opt/vandana-gaming/current
+EnvironmentFile=-/etc/vandana-gaming/vandana-gaming.env
+ExecStart=/usr/bin/node /opt/vandana-gaming/current/backend/server/index.js
 Restart=always
 RestartSec=3
 TimeoutStopSec=10
@@ -26,11 +26,11 @@ NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=true
-ReadWritePaths=/var/lib/airfi-gaming /var/log/airfi-gaming
+ReadWritePaths=/var/lib/vandana-gaming /var/log/vandana-gaming
 
 StandardOutput=journal
 StandardError=journal
-SyslogIdentifier=airfi-gaming
+SyslogIdentifier=vandana-gaming
 
 [Install]
 WantedBy=multi-user.target

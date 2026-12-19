@@ -1,6 +1,6 @@
 (function (global) {
   'use strict';
-  const { registerGame, createHiDpiCanvas, el } = global.AIRFiGames;
+  const { registerGame, createHiDpiCanvas, el } = global.VandanaGames;
 
   registerGame('racing', function ({ container, sendInput, myPlayerId }) {
     const shell = el('div', 'game-shell');

@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# AIRFi Gaming Hub – Operational Status Overview
+# Vandana Wi-Fi Gaming Hub – Operational Status Overview
 
 set -u
 
-CURRENT_LINK="/opt/airfi-gaming/current"
-CONF="/etc/airfi-gaming/network.conf"
+CURRENT_LINK="/opt/vandana-gaming/current"
+CONF="/etc/vandana-gaming/network.conf"
 
 VERSION="unknown"
 if [[ -f "${CURRENT_LINK}/VERSION" ]]; then
@@ -13,14 +13,14 @@ elif [[ -f "$(dirname "$0")/../VERSION" ]]; then
     VERSION="$(tr -d '[:space:]' < "$(dirname "$0")/../VERSION")"
 fi
 
-echo "=== AIRFi Gaming Hub Status (v${VERSION}) ==="
+echo "=== Vandana Wi-Fi Gaming Hub Status (v${VERSION}) ==="
 echo "Timestamp: $(date -u '+%Y-%m-%dT%H:%M:%SZ')"
 echo "Release: $(readlink -f "$CURRENT_LINK" 2>/dev/null || echo 'local-workspace')"
 
 echo ""
 echo "--- Services ---"
 if command -v systemctl >/dev/null 2>&1; then
-    for svc in airfi-gaming.service airfi-gaming-monitor.service airfi-gaming-network.service nginx remote-agent.service; do
+    for svc in vandana-gaming.service vandana-gaming-monitor.service vandana-gaming-network.service nginx remote-agent.service; do
         printf '%-30s %s\n' "$svc" "$(systemctl is-active "$svc" 2>/dev/null || echo inactive)"
     done
 else
@@ -37,7 +37,7 @@ fi
 echo ""
 echo "--- Resources ---"
 free -h 2>/dev/null || true
-df -h / /var/lib/airfi-gaming 2>/dev/null | awk 'NR==1 || !seen[$1]++' || true
+df -h / /var/lib/vandana-gaming 2>/dev/null | awk 'NR==1 || !seen[$1]++' || true
 if [[ -r /sys/class/thermal/thermal_zone0/temp ]]; then
     raw="$(cat /sys/class/thermal/thermal_zone0/temp)"
     awk "BEGIN {printf \"CPU Temp: %.1f C\n\", ${raw}/1000}"

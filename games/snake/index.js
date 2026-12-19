@@ -1,6 +1,6 @@
 (function (global) {
   'use strict';
-  const { registerGame, createHiDpiCanvas, el } = global.AIRFiGames;
+  const { registerGame, createHiDpiCanvas, el } = global.VandanaGames;
 
   registerGame('snake', function ({ container, sendInput, myPlayerId }) {
     const GRID_W = 28;

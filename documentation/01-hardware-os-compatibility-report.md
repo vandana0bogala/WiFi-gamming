@@ -33,7 +33,7 @@ The Phase 1 inspection commands were executed in the current workspace on **2026
 Run the read-only audit script directly on your Banana Pi BPI-M4 via **Connect AIRFi remote shell** or SSH **before** applying any AP or network changes:
 
 ```bash
-bash diagnostics/airfi-hardware-audit.sh --output /tmp/airfi-bpi-audit.txt
+bash diagnostics/vandana-hardware-audit.sh --output /tmp/vandana-bpi-audit.txt
 ```
 
 Capture and record these exact fields in the table below:
@@ -71,11 +71,11 @@ Capture and record these exact fields in the table below:
 
 ## 4. Required Target Dependencies (Banana Pi BPI-M4)
 
-Core packages installed by `scripts/airfi-gaming-install.sh`:
+Core packages installed by `scripts/vandana-gaming-install.sh`:
 - `nodejs` (>= 18 LTS recommended; >= 22 uses built-in `node:sqlite`)
 - `sqlite3` (CLI fallback + diagnostics inspection)
 - `nginx` (reverse proxy, static compression, WebSocket upgrade, captive-portal endpoints, admin-path blocking)
 - `hostapd` (WPA2-PSK access point — only enabled after `iw list` confirms AP mode)
-- `dnsmasq` (DHCP `192.168.50.100–199` + local DNS `play.airfi.in`)
+- `dnsmasq` (DHCP `192.168.50.100–199` + local DNS `play.vandana.local`)
 - `nftables` (passenger isolation & optional NAT)
 - `iw`, `iproute2`, `curl`, `jq`, `tar`, `gzip`, `logrotate`, `usbutils`

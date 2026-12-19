@@ -1,0 +1,20 @@
+[Unit]
+Description=Vandana Wi-Fi Gaming Hub Resource & Network Telemetry Collector
+After=vandana-gaming.service
+Wants=vandana-gaming.service
+
+[Service]
+Type=simple
+User=root
+ExecStart=/opt/vandana-gaming/current/monitoring/vandana-monitor.sh --loop 30
+Restart=always
+RestartSec=10
+MemoryMax=64M
+Nice=15
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=vandana-gaming-monitor
+
+[Install]
+WantedBy=multi-user.target

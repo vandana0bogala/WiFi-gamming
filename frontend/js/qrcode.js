@@ -1,5 +1,5 @@
 /* Minimal, accurate, zero-dependency ISO/IEC 18004 QR Code SVG generator (Byte mode, ECC Level L, Versions 1-4).
- * Handles URLs up to 78 ASCII/UTF-8 bytes (more than enough for http://192.168.50.1 and http://play.airfi.in).
+ * Handles URLs up to 78 ASCII/UTF-8 bytes (more than enough for http://192.168.50.1 and http://play.vandana.local).
  */
 (function (global) {
   'use strict';
@@ -302,6 +302,6 @@
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = api;
   } else {
-    global.AIRFiQR = api;
+    global.VandanaQR = api;
   }
 })(typeof window !== 'undefined' ? window : globalThis);

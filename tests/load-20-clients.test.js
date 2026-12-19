@@ -2,7 +2,7 @@
 
 /**
  * 20-Client Simultaneous WebSocket Load Simulation (Loopback Only)
- * Allocation matches AIRFi bus spec:
+ * Allocation matches Vandana bus spec:
  *   - Snake Battle : 6 players (1 room)
  *   - Mini Racing  : 6 players (1 room)
  *   - Live Quiz    : 4 players (1 room)
