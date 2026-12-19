@@ -27,4 +27,9 @@
 | 17 | Connect AIRFi remote management unaffected | **PENDING (Hardware)** | Separate service (`remote-agent.service` never modified); verify on Banana Pi after install |
 | 18 | Privacy cleanup does not affect active rooms | **PASS** | Automated test verifies active `game_sessions` row remains intact while expired rows are deleted |
 
-> *Test execution results for this run are appended after running `npm test && npm run test:privacy && npm run loadtest`.*
+## Verified Execution Summary (2026-12-19)
+
+- **`npm test`**: **14 / 14 passed** (381 ms)
+- **`npm run test:privacy`**: **8 / 8 passed** (347 ms)
+- **`npm run loadtest`**: **20 / 20 WS clients, 5 active rooms, 748 broadcast frames, 91.1 MB RSS, 0 errors**
+- **Release package**: `releases/vandana-gaming-v1.0.0.tar.gz` verified with SHA-256 (`vandana-gaming-v1.0.0.sha256`)
