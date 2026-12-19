@@ -7,6 +7,9 @@
     racing: '/assets/game-racing.svg',
     quiz: '/assets/game-quiz.svg',
     'tic-tac-toe': '/assets/game-ttt.svg',
+    'connect-four': '/assets/game-connect-four.svg',
+    'word-scramble': '/assets/game-word-scramble.svg',
+    'tap-duel': '/assets/game-tap-duel.svg',
   };
   const AVATAR_COLORS = ['#38bdf8', '#22c55e', '#f59e0b', '#f43f5e', '#a78bfa', '#14b8a6', '#fb923c'];
 

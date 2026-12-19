@@ -11,6 +11,9 @@ const { SnakeEngine } = require('../backend/services/engines/snakeEngine');
 const { RacingEngine } = require('../backend/services/engines/racingEngine');
 const { QuizEngine } = require('../backend/services/engines/quizEngine');
 const { TicTacToeEngine } = require('../backend/services/engines/ticTacToeEngine');
+const { ConnectFourEngine } = require('../backend/services/engines/connectFourEngine');
+const { WordScrambleEngine } = require('../backend/services/engines/wordScrambleEngine');
+const { TapDuelEngine } = require('../backend/services/engines/tapDuelEngine');
 const { createDatabase, Repository } = require('../backend/services/database');
 const { sanitizePlayerName } = require('../backend/server/security');
 const { redact } = require('../backend/server/logger');
@@ -181,6 +184,52 @@ test('TicTacToeEngine: enforces turns and detects winner', () => {
   const win = eng.handleInput('x', { cell: 2 });
   assert.equal(win.finished, true);
   assert.equal(win.winnerId, 'x');
+});
+
+test('ConnectFourEngine: gravity drops, turn enforcement, and vertical win detection', () => {
+  const eng = new ConnectFourEngine({ turnTimeSec: 25 });
+  eng.start([{ playerId: 'r', displayName: 'Red' }, { playerId: 'y', displayName: 'Yellow' }]);
+  assert.equal(eng.handleInput('y', { col: 0 }).reason, 'not_your_turn');
+  assert.equal(eng.handleInput('r', { col: 9 }).reason, 'invalid_col');
+  eng.handleInput('r', { col: 2 });
+  eng.handleInput('y', { col: 3 });
+  eng.handleInput('r', { col: 2 });
+  eng.handleInput('y', { col: 3 });
+  eng.handleInput('r', { col: 2 });
+  eng.handleInput('y', { col: 3 });
+  const win = eng.handleInput('r', { col: 2 });
+  assert.equal(win.finished, true);
+  assert.equal(win.winnerId, 'r');
+});
+
+test('WordScrambleEngine: hides answer while active and scores normalized guess', () => {
+  const eng = new WordScrambleEngine({ rounds: 1, roundTimeSec: 20 }, { words: [{ word: 'BRIDGE', hint: 'River' }] });
+  eng.start([{ playerId: 'w1', displayName: 'A' }, { playerId: 'w2', displayName: 'B' }]);
+  const active = eng.getState();
+  assert.equal(active.answer, null);
+  assert.equal(active.wordLength, 6);
+  const wrong = eng.handleInput('w1', { guess: 'wrong' });
+  assert.equal(wrong.correct, false);
+  const right = eng.handleInput('w1', { guess: ' bridge ' });
+  assert.equal(right.correct, true);
+  assert.ok(right.points >= 140);
+  eng.handleInput('w2', { guess: 'BRIDGE' });
+  assert.equal(eng.getState().phase, 'reveal');
+  assert.equal(eng.getState().answer, 'BRIDGE');
+});
+
+test('TapDuelEngine: penalizes false starts and ranks green reaction taps server-side', () => {
+  const eng = new TapDuelEngine({ rounds: 1 });
+  eng.start([{ playerId: 't1', displayName: 'Fast' }, { playerId: 't2', displayName: 'Early' }]);
+  const early = eng.handleInput('t2', { action: 'tap' });
+  assert.equal(early.falseStart, true);
+  // Advance server clock past goAt
+  eng.tick(eng.goAt + 5);
+  assert.equal(eng.getState().phase, 'go');
+  const tap = eng.handleInput('t1', { action: 'tap', reactionMs: 1 }, eng.goAt + 250);
+  assert.equal(tap.reactionMs, 250);
+  assert.ok(tap.points > 100);
+  assert.equal(eng.getState().standings[0].playerId, 't1');
 });
 
 test('HTTP + WebSocket end-to-end: auth, captive redirect, room isolation, Tic-Tac-Toe match & leaderboard', async () => {

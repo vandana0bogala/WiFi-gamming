@@ -1,0 +1,6 @@
+{
+  "id": "connect-four",
+  "name": "Connect Four",
+  "maxPlayersPerRoom": 2,
+  "renderer": "dom"
+}

@@ -1,0 +1,6 @@
+{
+  "id": "word-scramble",
+  "name": "Word Blitz",
+  "maxPlayersPerRoom": 6,
+  "renderer": "dom"
+}

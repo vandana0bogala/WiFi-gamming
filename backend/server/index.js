@@ -35,6 +35,7 @@ function createServerInstance(overrides = {}) {
   const roomManager = new RoomManager({
     gamesConfig: config.gamesConfig,
     quizBank: config.quizBank,
+    wordBank: config.wordBank,
     maxRooms: config.maxRooms,
     repo,
     logger,

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 128" role="img" aria-label="Connect Four">
+  <defs>
+    <linearGradient id="c4Bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4c0519"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+  </defs>
+  <rect width="320" height="128" fill="url(#c4Bg)"/>
+  <rect x="68" y="14" width="184" height="102" rx="14" fill="#1e3a8a" stroke="#60a5fa" stroke-width="2.5"/>
+  <!-- Empty grid slots -->
+  <g fill="#0b132b">
+    <circle cx="96" cy="34" r="10"/><circle cx="122" cy="34" r="10"/><circle cx="148" cy="34" r="10"/><circle cx="174" cy="34" r="10"/><circle cx="200" cy="34" r="10"/><circle cx="226" cy="34" r="10"/>
+    <circle cx="96" cy="60" r="10"/><circle cx="122" cy="60" r="10"/><circle cx="148" cy="60" r="10"/><circle cx="174" cy="60" r="10"/><circle cx="200" cy="60" r="10"/><circle cx="226" cy="60" r="10"/>
+    <circle cx="96" cy="86" r="10"/><circle cx="122" cy="86" r="10"/><circle cx="148" cy="86" r="10"/><circle cx="174" cy="86" r="10"/><circle cx="200" cy="86" r="10"/><circle cx="226" cy="86" r="10"/>
+  </g>
+  <!-- Winning diagonal 4 rose discs -->
+  <line x1="96" y1="86" x2="174" y2="34" stroke="#fda4af" stroke-width="5" stroke-opacity="0.65" stroke-linecap="round"/>
+  <g fill="#fb7185" stroke="#ffe4e6" stroke-width="1.5">
+    <circle cx="96" cy="86" r="9.5"/>
+    <circle cx="122" cy="60" r="9.5"/>
+    <circle cx="148" cy="60" r="9.5"/>
+    <circle cx="174" cy="34" r="9.5"/>
+  </g>
+  <!-- Yellow opponent discs -->
+  <g fill="#fbbf24">
+    <circle cx="122" cy="86" r="9.5"/>
+    <circle cx="148" cy="86" r="9.5"/>
+    <circle cx="200" cy="86" r="9.5"/>
+    <circle cx="174" cy="60" r="9.5"/>
+  </g>
+</svg>

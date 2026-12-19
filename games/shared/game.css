@@ -215,6 +215,139 @@
   animation: cellPop 0.16s ease-out both;
 }
 
+/* Connect Four */
+.c4-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.c4-drop-row {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(36px, 48px));
+  gap: 5px;
+}
+
+.c4-drop-btn {
+  background: #172136;
+  color: #38bdf8;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  padding: 6px 0;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.c4-drop-btn:disabled { opacity: 0.25; cursor: default; }
+
+.c4-board {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(36px, 48px));
+  grid-template-rows: repeat(6, minmax(36px, 48px));
+  gap: 5px;
+  background: #1e3a8a;
+  padding: 8px;
+  border-radius: 14px;
+  border: 2px solid #3b82f6;
+}
+
+.c4-cell {
+  border-radius: 50%;
+  background: #07101f;
+  border: 2px solid rgba(15, 23, 42, 0.7);
+  cursor: pointer;
+  padding: 0;
+}
+
+.c4-cell.disc-r {
+  background: radial-gradient(circle at 32% 30%, #fda4af, #e11d48);
+  animation: cellPop 0.18s ease-out both;
+}
+
+.c4-cell.disc-y {
+  background: radial-gradient(circle at 32% 30%, #fef08a, #d97706);
+  animation: cellPop 0.18s ease-out both;
+}
+
+.c4-cell.last { box-shadow: 0 0 0 2px #ffffff inset; }
+.c4-cell.win { box-shadow: 0 0 0 3px #4ade80, 0 0 14px #22c55e; }
+.c4-cell:disabled { cursor: default; }
+
+/* Word Blitz */
+.ws-tiles {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 7px;
+  margin: 14px 0;
+}
+
+.ws-tile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 38px;
+  height: 46px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: #134e4a;
+  border: 2px solid #2dd4bf;
+  color: #f0fdfa;
+  font-size: 22px;
+  font-weight: 900;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+}
+
+.ws-tile.solved {
+  background: #14532d;
+  border-color: #4ade80;
+  color: #dcfce7;
+}
+
+.ws-form {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.ws-feedback {
+  margin-top: 10px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: #94a3b8;
+  min-height: 18px;
+}
+
+/* Reaction Tap */
+.tap-pad {
+  width: 100%;
+  min-height: 240px;
+  border-radius: 18px;
+  border: 2px solid #334155;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 24px;
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+  transition: background 0.08s ease, transform 0.06s ease;
+}
+
+.tap-pad:active { transform: scale(0.985); }
+.tap-pad.waiting { background: #1e293b; border-color: #475569; color: #f8fafc; }
+.tap-pad.ready { background: linear-gradient(135deg, #b91c1c, #7f1d1d); border-color: #f87171; color: #fef2f2; }
+.tap-pad.go { background: linear-gradient(135deg, #22c55e, #15803d); border-color: #86efac; color: #052e16; }
+.tap-pad.reveal { background: #172136; border-color: #38bdf8; color: #f8fafc; }
+
+.tap-main { font-size: clamp(28px, 8vw, 40px); font-weight: 900; letter-spacing: 0.5px; }
+.tap-sub { font-size: 14px; font-weight: 700; opacity: 0.9; text-align: center; }
+
 /* Tic-Tac-Toe */
 .ttt-wrap {
   display: flex;

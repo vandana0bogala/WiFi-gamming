@@ -56,6 +56,46 @@
       "accent": "#a78bfa",
       "turnTimeSec": 20,
       "enabled": true
+    },
+    {
+      "id": "connect-four",
+      "name": "Connect Four",
+      "shortName": "4-in-Row",
+      "description": "Drop discs, block your rival, and line up four in a row before they do!",
+      "minPlayers": 2,
+      "maxPlayersPerRoom": 2,
+      "targetAllocation": 4,
+      "maxRooms": 6,
+      "accent": "#fb7185",
+      "turnTimeSec": 25,
+      "enabled": true
+    },
+    {
+      "id": "word-scramble",
+      "name": "Word Blitz",
+      "shortName": "Words",
+      "description": "Unscramble travel, tech, and fun words faster than everyone else on the bus!",
+      "minPlayers": 1,
+      "maxPlayersPerRoom": 6,
+      "targetAllocation": 6,
+      "maxRooms": 4,
+      "accent": "#14b8a6",
+      "rounds": 8,
+      "roundTimeSec": 20,
+      "enabled": true
+    },
+    {
+      "id": "tap-duel",
+      "name": "Reaction Tap",
+      "shortName": "Tap Duel",
+      "description": "Wait for GREEN, tap fastest to win! Tap early on red and lose points.",
+      "minPlayers": 1,
+      "maxPlayersPerRoom": 6,
+      "targetAllocation": 6,
+      "maxRooms": 4,
+      "accent": "#f97316",
+      "rounds": 5,
+      "enabled": true
     }
   ]
 }

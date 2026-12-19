@@ -44,6 +44,9 @@ function loadConfig(overrides = {}) {
   const quizBankPath = overrides.quizBankPath || path.join(ROOT_DIR, 'config', 'quiz-questions.json');
   const quizBank = JSON.parse(fs.readFileSync(quizBankPath, 'utf8'));
 
+  const wordBankPath = overrides.wordBankPath || path.join(ROOT_DIR, 'config', 'words.json');
+  const wordBank = JSON.parse(fs.readFileSync(wordBankPath, 'utf8'));
+
   const dataDir = overrides.dataDir || process.env.VANDANA_DATA_DIR || path.join(ROOT_DIR, 'data');
 
   const env = overrides.env || process.env.VANDANA_ENV || 'development';
@@ -83,6 +86,7 @@ function loadConfig(overrides = {}) {
 
     gamesConfig,
     quizBank,
+    wordBank,
     schemaPath: path.join(ROOT_DIR, 'database', 'schema.sql'),
     frontendDir: path.join(ROOT_DIR, 'frontend'),
     gamesDir: path.join(ROOT_DIR, 'games'),

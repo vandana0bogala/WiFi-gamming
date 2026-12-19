@@ -4,7 +4,7 @@ const { generateRoomId, generateSessionId } = require('../authentication/session
 const { createGameEngine } = require('../services/gameEngineRegistry');
 
 class Room {
-  constructor({ roomId, gameConfig, quizBank, repo, logger, onBroadcast, onRoomEmpty }) {
+  constructor({ roomId, gameConfig, quizBank, wordBank, repo, logger, onBroadcast, onRoomEmpty }) {
     this.roomId = roomId;
     this.gameId = gameConfig.id;
     this.gameConfig = gameConfig;
@@ -19,7 +19,7 @@ class Room {
     this.hostPlayerId = null;
     this.status = 'waiting'; // waiting | playing | finished
     this.currentSessionId = null;
-    this.engine = createGameEngine(gameConfig, { quizBank });
+    this.engine = createGameEngine(gameConfig, { quizBank, wordBank });
     this.tickTimer = null;
     this.createdAt = Date.now();
     this.lastActivityAt = this.createdAt;
@@ -35,7 +35,7 @@ class Room {
     if (this.players.size >= this.maxPlayers) {
       return { ok: false, reason: 'room_full' };
     }
-    if (this.status === 'playing' && this.gameId === 'tic-tac-toe') {
+    if (this.status === 'playing' && (this.gameId === 'tic-tac-toe' || this.gameId === 'connect-four')) {
       return { ok: false, reason: 'match_in_progress' };
     }
 
@@ -59,8 +59,8 @@ class Room {
     this.lastActivityAt = Date.now();
     this.broadcastRoomState();
 
-    // Auto-start Tic-Tac-Toe when 2nd player joins
-    if (this.gameId === 'tic-tac-toe' && this.status === 'waiting' && this.players.size === 2) {
+    // Auto-start 2-player head-to-head games when 2nd player joins
+    if ((this.gameId === 'tic-tac-toe' || this.gameId === 'connect-four') && this.status === 'waiting' && this.players.size === 2) {
       this.startGame(this.hostPlayerId, true);
     }
     return { ok: true };
@@ -158,7 +158,7 @@ class Room {
     const res = this.engine.handleInput(playerId, payload, Date.now());
     if (res && res.finished) {
       this._finalizeSession(res.standings, res.winnerId);
-    } else if (this.gameId === 'tic-tac-toe' || this.gameId === 'quiz') {
+    } else if (this.gameId === 'tic-tac-toe' || this.gameId === 'quiz' || this.gameId === 'connect-four' || this.gameId === 'word-scramble' || this.gameId === 'tap-duel') {
       this.broadcastGameState();
     }
     return res || { ok: true };
@@ -265,12 +265,13 @@ class Room {
 }
 
 class RoomManager {
-  constructor({ gamesConfig, quizBank, maxRooms, repo, logger, onBroadcast }) {
+  constructor({ gamesConfig, quizBank, wordBank, maxRooms, repo, logger, onBroadcast }) {
     this.gamesMap = new Map();
     for (const g of gamesConfig.games) {
       if (g.enabled !== false) this.gamesMap.set(g.id, g);
     }
     this.quizBank = quizBank;
+    this.wordBank = wordBank;
     this.maxRooms = maxRooms;
     this.repo = repo;
     this.logger = logger;
@@ -322,6 +323,7 @@ class RoomManager {
       roomId,
       gameConfig,
       quizBank: this.quizBank,
+      wordBank: this.wordBank,
       repo: this.repo,
       logger: this.logger,
       onBroadcast: this.onBroadcast,
@@ -345,7 +347,7 @@ class RoomManager {
     // Prefer a waiting room with space, else joinable active room (except TTT)
     const candidates = Array.from(this.rooms.values())
       .filter((r) => r.gameId === gameId && r.players.size < r.maxPlayers)
-      .filter((r) => r.status === 'waiting' || (gameId !== 'tic-tac-toe' && r.status === 'playing'))
+      .filter((r) => r.status === 'waiting' || (gameId !== 'tic-tac-toe' && gameId !== 'connect-four' && r.status === 'playing'))
       .sort((a, b) => (a.status === 'waiting' ? -1 : 1) - (b.status === 'waiting' ? -1 : 1) || b.players.size - a.players.size);
 
     if (candidates.length > 0) return { room: candidates[0] };

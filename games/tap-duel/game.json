@@ -1,0 +1,6 @@
+{
+  "id": "tap-duel",
+  "name": "Reaction Tap",
+  "maxPlayersPerRoom": 6,
+  "renderer": "dom"
+}
