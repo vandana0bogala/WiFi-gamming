@@ -28,11 +28,19 @@ table inet vandana_gaming {
     chain forward_passenger {
         type filter hook forward priority 0; policy accept;
 
-        # Prevent passenger-to-management-subnet lateral movement
+        # Prevent passenger-to-passenger lateral movement and passenger-to-management access
         iifname "__AP_INTERFACE__" oifname "__AP_INTERFACE__" drop
 
-        # Only allow outbound forwarding to active WAN when NAT is enabled
+        # Only allow outbound forwarding to active WAN when explicitly enabled
         __FORWARD_RULES__
+    }
+
+    chain output_gaming_backend {
+        type filter hook output priority 0; policy accept;
+
+        # Default-deny outbound internet for the gaming backend service account
+        meta skuid "vandana-gaming" oifname "lo" accept
+        meta skuid "vandana-gaming" drop
     }
 }
 

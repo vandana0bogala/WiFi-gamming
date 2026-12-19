@@ -29,6 +29,7 @@ function createServerInstance(overrides = {}) {
     repo,
     ttlMs: config.sessionTtlMs,
     maxPlayers: config.maxClients,
+    disconnectedTimeoutMs: config.disconnectedTimeoutMs,
   });
 
   let hub = null;
@@ -36,6 +37,7 @@ function createServerInstance(overrides = {}) {
     gamesConfig: config.gamesConfig,
     quizBank: config.quizBank,
     wordBank: config.wordBank,
+    leaderboardTtlMs: config.leaderboardTtlMs,
     maxRooms: config.maxRooms,
     repo,
     logger,
@@ -70,10 +72,11 @@ function createServerInstance(overrides = {}) {
   const server = http.createServer(app);
   wsServer.attach(server);
 
-  // Periodic housekeeping: prune expired players & checkpoint SQLite WAL
+  // Periodic privacy cleanup: remove disconnected sessions, expired leaderboard scores & old aggregate events
   const maintenanceTimer = setInterval(() => {
-    playerManager.prune(Date.now());
-    db.checkpoint();
+    const now = Date.now();
+    playerManager.prune(now);
+    repo.purgeExpiredData(now, config.sessionRetentionMs);
   }, 5 * 60 * 1000);
   if (maintenanceTimer.unref) maintenanceTimer.unref();
 

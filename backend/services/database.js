@@ -187,31 +187,30 @@ class Repository {
     this.db.run('DELETE FROM players WHERE expires_at < ?', [now]);
   }
 
+  deletePlayer(playerId) {
+    this.db.run('DELETE FROM players WHERE player_id = ?', [playerId]);
+  }
+
   createGameSession(session) {
     this.db.run(
-      `INSERT INTO game_sessions (session_id, room_id, game_id, started_at, status, player_count, metadata_json)
-       VALUES (?, ?, ?, ?, 'active', ?, ?)`,
-      [
-        session.sessionId,
-        session.roomId,
-        session.gameId,
-        session.startedAt,
-        session.playerCount,
-        JSON.stringify(session.metadata || {}),
-      ]
+      `INSERT INTO game_sessions (session_id, game_id, started_at, status, player_count)
+       VALUES (?, ?, ?, 'active', ?)`,
+      [session.sessionId, session.gameId, session.startedAt, session.playerCount]
     );
   }
 
-  completeGameSession({ sessionId, endedAt, status = 'completed', winnerPlayerId = null, scores = [], gameId }) {
+  completeGameSession({ sessionId, endedAt, status = 'completed', scores = [], gameId, leaderboardTtlMs = 4 * 60 * 60 * 1000 }) {
+    const expiresAt = endedAt + leaderboardTtlMs;
     this.db.run(
-      `UPDATE game_sessions SET ended_at = ?, status = ?, winner_player_id = ?, player_count = ? WHERE session_id = ?`,
-      [endedAt, status, winnerPlayerId, scores.length, sessionId]
+      `UPDATE game_sessions SET ended_at = ?, status = ?, player_count = ? WHERE session_id = ?`,
+      [endedAt, status, scores.length, sessionId]
     );
     for (const s of scores) {
+      // Privacy-by-design: do NOT store persistent player_id in leaderboard rows
       this.db.run(
-        `INSERT INTO session_scores (session_id, game_id, player_id, display_name, score, rank, is_winner, recorded_at)
+        `INSERT INTO session_scores (session_id, game_id, display_name, score, rank, is_winner, recorded_at, expires_at)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-        [sessionId, gameId, s.playerId, s.displayName, Math.round(s.score || 0), s.rank || 0, s.isWinner ? 1 : 0, endedAt]
+        [sessionId, gameId, s.displayName, Math.round(s.score || 0), s.rank || 0, s.isWinner ? 1 : 0, endedAt, expiresAt]
       );
       this.db.run(
         `UPDATE players SET
@@ -227,6 +226,7 @@ class Repository {
 
   getLeaderboard(gameId = null, limit = 15) {
     const safeLimit = Math.max(1, Math.min(50, Number(limit) || 15));
+    const now = Date.now();
     if (gameId && gameId !== 'overall') {
       return this.db.all(
         `SELECT display_name,
@@ -236,31 +236,45 @@ class Repository {
                 COUNT(*) AS games_played,
                 MAX(recorded_at) AS last_played_at
          FROM session_scores
-         WHERE game_id = ?
-         GROUP BY player_id, display_name
+         WHERE game_id = ? AND expires_at >= ?
+         GROUP BY display_name
          ORDER BY total_score DESC, wins DESC, best_score DESC
          LIMIT ?`,
-        [gameId, safeLimit]
+        [gameId, now, safeLimit]
       );
     }
     return this.db.all(
       `SELECT display_name,
-              total_score,
-              total_wins AS wins,
-              total_games AS games_played,
-              last_seen_at AS last_played_at
-       FROM players
-       WHERE total_games > 0
-       ORDER BY total_score DESC, total_wins DESC, last_seen_at DESC
+              SUM(score) AS total_score,
+              SUM(is_winner) AS wins,
+              COUNT(*) AS games_played,
+              MAX(recorded_at) AS last_played_at
+       FROM session_scores
+       WHERE expires_at >= ?
+       GROUP BY display_name
+       ORDER BY total_score DESC, wins DESC, last_played_at DESC
        LIMIT ?`,
-      [safeLimit]
+      [now, safeLimit]
     );
+  }
+
+  purgeExpiredData(now = Date.now(), sessionRetentionMs = 24 * 60 * 60 * 1000) {
+    this.db.run('DELETE FROM players WHERE expires_at < ?', [now]);
+    this.db.run('DELETE FROM session_scores WHERE expires_at < ?', [now]);
+    this.db.run(
+      "DELETE FROM game_sessions WHERE status != 'active' AND ended_at IS NOT NULL AND ended_at < ?",
+      [now - sessionRetentionMs]
+    );
+    this.db.run(
+      'DELETE FROM system_events WHERE id NOT IN (SELECT id FROM system_events ORDER BY id DESC LIMIT 200)'
+    );
+    this.db.checkpoint();
   }
 
   getRecentSessions(limit = 10) {
     const safeLimit = Math.max(1, Math.min(50, Number(limit) || 10));
     return this.db.all(
-      `SELECT session_id, room_id, game_id, started_at, ended_at, status, player_count, winner_player_id
+      `SELECT game_id, started_at, ended_at, status, player_count
        FROM game_sessions
        ORDER BY started_at DESC
        LIMIT ?`,
@@ -272,11 +286,10 @@ class Repository {
     try {
       this.db.run(
         'INSERT INTO system_events (level, component, message, created_at) VALUES (?, ?, ?, ?)',
-        [String(level), String(component), String(message).slice(0, 500), Date.now()]
+        [String(level), String(component), String(message).slice(0, 300), Date.now()]
       );
-      // Keep event table compact for flash storage
       this.db.run(
-        'DELETE FROM system_events WHERE id NOT IN (SELECT id FROM system_events ORDER BY id DESC LIMIT 500)'
+        'DELETE FROM system_events WHERE id NOT IN (SELECT id FROM system_events ORDER BY id DESC LIMIT 200)'
       );
     } catch {
       // Never crash game loop on audit event failure

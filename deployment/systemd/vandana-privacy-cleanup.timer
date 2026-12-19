@@ -1,0 +1,10 @@
+[Unit]
+Description=Run Vandana Privacy Cleanup every hour
+
+[Timer]
+OnBootSec=10min
+OnUnitActiveSec=60min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

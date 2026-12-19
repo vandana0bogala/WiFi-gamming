@@ -1,5 +1,5 @@
 /* Tiny zero-dependency Web Audio API sound & haptic feedback helper.
- * Respects user mute toggle stored in localStorage. No audio files downloaded.
+ * Respects user mute toggle stored in sessionStorage (cleared on tab close). No audio files downloaded.
  */
 (function (global) {
   'use strict';
@@ -7,7 +7,7 @@
   const KEY = 'vandana_sound_muted_v1';
   let ctx = null;
   let muted = false;
-  try { muted = localStorage.getItem(KEY) === '1'; } catch { /* ignore */ }
+  try { muted = sessionStorage.getItem(KEY) === '1'; } catch { /* ignore */ }
 
   function ensureCtx() {
     if (muted) return null;
@@ -48,7 +48,7 @@
     isMuted: () => muted,
     toggleMute() {
       muted = !muted;
-      try { localStorage.setItem(KEY, muted ? '1' : '0'); } catch { /* ignore */ }
+      try { sessionStorage.setItem(KEY, muted ? '1' : '0'); } catch { /* ignore */ }
       if (!muted) tone(520, 0.08, 'triangle', 0.05);
       return muted;
     },

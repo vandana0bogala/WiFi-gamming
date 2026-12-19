@@ -4,10 +4,11 @@ const { generateRoomId, generateSessionId } = require('../authentication/session
 const { createGameEngine } = require('../services/gameEngineRegistry');
 
 class Room {
-  constructor({ roomId, gameConfig, quizBank, wordBank, repo, logger, onBroadcast, onRoomEmpty }) {
+  constructor({ roomId, gameConfig, quizBank, wordBank, leaderboardTtlMs, repo, logger, onBroadcast, onRoomEmpty }) {
     this.roomId = roomId;
     this.gameId = gameConfig.id;
     this.gameConfig = gameConfig;
+    this.leaderboardTtlMs = leaderboardTtlMs || 4 * 60 * 60 * 1000;
     this.maxPlayers = gameConfig.maxPlayersPerRoom;
     this.minPlayers = gameConfig.minPlayers;
     this.repo = repo;
@@ -136,15 +137,19 @@ class Room {
     try {
       this.repo.createGameSession({
         sessionId: this.currentSessionId,
-        roomId: this.roomId,
         gameId: this.gameId,
         startedAt: Date.now(),
         playerCount: list.length,
-        metadata: { gameName: this.gameConfig.name },
       });
     } catch (err) {
-      this.logger?.error('room', 'Failed to persist game session start', { err, roomId: this.roomId });
+      this.logger?.error('room', 'Failed to persist aggregate session start', { event: 'db_error' });
     }
+
+    this.logger?.info('room', 'game_room_started', {
+      event: 'game_room_started',
+      game: this.gameId,
+      active_players: list.length,
+    });
 
     this._startTick();
     this.broadcastRoomState();
@@ -203,12 +208,17 @@ class Room {
           gameId: this.gameId,
           endedAt: Date.now(),
           status: 'completed',
-          winnerPlayerId: winnerId || null,
           scores: standings || [],
+          leaderboardTtlMs: this.leaderboardTtlMs,
         });
       } catch (err) {
-        this.logger?.error('room', 'Failed to persist completed session', { err, roomId: this.roomId });
+        this.logger?.error('room', 'Failed to persist completed session', { event: 'db_error' });
       }
+      this.logger?.info('room', 'game_room_finished', {
+        event: 'game_room_finished',
+        game: this.gameId,
+        active_players: (standings || []).length,
+      });
       this.currentSessionId = null;
     }
 
@@ -265,13 +275,14 @@ class Room {
 }
 
 class RoomManager {
-  constructor({ gamesConfig, quizBank, wordBank, maxRooms, repo, logger, onBroadcast }) {
+  constructor({ gamesConfig, quizBank, wordBank, leaderboardTtlMs, maxRooms, repo, logger, onBroadcast }) {
     this.gamesMap = new Map();
     for (const g of gamesConfig.games) {
       if (g.enabled !== false) this.gamesMap.set(g.id, g);
     }
     this.quizBank = quizBank;
     this.wordBank = wordBank;
+    this.leaderboardTtlMs = leaderboardTtlMs;
     this.maxRooms = maxRooms;
     this.repo = repo;
     this.logger = logger;
@@ -324,6 +335,7 @@ class RoomManager {
       gameConfig,
       quizBank: this.quizBank,
       wordBank: this.wordBank,
+      leaderboardTtlMs: this.leaderboardTtlMs,
       repo: this.repo,
       logger: this.logger,
       onBroadcast: this.onBroadcast,
@@ -332,12 +344,12 @@ class RoomManager {
         if (r) {
           r.destroy();
           this.rooms.delete(id);
-          this.logger?.info('room', 'Removed empty room', { roomId: id, gameId });
+          this.logger?.info('room', 'game_room_closed', { event: 'game_room_closed', game: gameId });
         }
       },
     });
     this.rooms.set(roomId, room);
-    this.logger?.info('room', 'Created room', { roomId, gameId });
+    this.logger?.info('room', 'game_room_created', { event: 'game_room_created', game: gameId });
     return { room };
   }
 

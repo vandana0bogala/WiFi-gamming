@@ -9,11 +9,12 @@ const {
 const { sanitizePlayerName } = require('../server/security');
 
 class PlayerManager {
-  constructor({ repo, ttlMs, maxPlayers }) {
+  constructor({ repo, ttlMs, maxPlayers, disconnectedTimeoutMs = 10 * 60 * 1000 }) {
     this.repo = repo;
     this.ttlMs = ttlMs;
     this.maxPlayers = maxPlayers;
-    this.online = new Map(); // playerId -> { playerId, displayName, connected, roomId, lastSeenAt, tokenHash }
+    this.disconnectedTimeoutMs = disconnectedTimeoutMs;
+    this.online = new Map(); // playerId -> ephemeral in-memory session only (no IP/MAC/UA)
   }
 
   register(rawName) {
@@ -117,8 +118,14 @@ class PlayerManager {
 
   prune(now = Date.now()) {
     for (const [id, p] of this.online.entries()) {
-      if (!p.connected && p.expiresAt < now) {
+      const disconnectedTooLong = !p.connected && (now - p.lastSeenAt > this.disconnectedTimeoutMs);
+      if (p.expiresAt < now || disconnectedTooLong) {
         this.online.delete(id);
+        try {
+          this.repo.deletePlayer(id);
+        } catch {
+          // non-fatal
+        }
       }
     }
     try {

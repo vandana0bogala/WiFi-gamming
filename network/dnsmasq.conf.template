@@ -22,6 +22,6 @@ bogus-priv
 no-negcache
 local=/vandana.local/
 
-# Log DHCP assignments compactly (no secrets)
-log-dhcp
+# Privacy-by-design: do NOT log passenger DHCP leases (MAC addresses / phone hostnames)
+quiet-dhcp
 log-facility=/var/log/vandana-gaming/dnsmasq.log

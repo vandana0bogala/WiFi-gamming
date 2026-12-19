@@ -1,0 +1,69 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-19T16:45:00Z",
+    "component": {
+      "type": "application",
+      "name": "vandana-gaming-hub",
+      "version": "1.0.0",
+      "author": "Vandana",
+      "description": "Zero-data-mining, offline-first local multiplayer Wi-Fi gaming hub for Banana Pi BPI-M4 2GB."
+    }
+  },
+  "components": [
+    {
+      "type": "platform",
+      "name": "nodejs",
+      "version": ">=18.0.0 (verified on v24.22.2)",
+      "license": "MIT",
+      "supplier": "OpenJS Foundation / OS distribution package",
+      "description": "Backend HTTP, WebSocket (RFC 6455), crypto, and optional built-in node:sqlite runtime."
+    },
+    {
+      "type": "library",
+      "name": "sqlite3",
+      "version": "3.45.1 (dev container) / OS-pinned on Banana Pi",
+      "license": "blessing (Public Domain)",
+      "supplier": "OS distribution package",
+      "description": "Local embedded SQL database (WAL mode) for ephemeral session & aggregate operational data."
+    },
+    {
+      "type": "application",
+      "name": "nginx",
+      "version": "OS-pinned on Banana Pi",
+      "license": "BSD-2-Clause",
+      "supplier": "OS distribution package",
+      "description": "Reverse proxy bound to 192.168.50.1:80 blocking /api/internal/* and proxying /ws."
+    },
+    {
+      "type": "application",
+      "name": "hostapd",
+      "version": "OS-pinned on Banana Pi",
+      "license": "BSD-3-Clause",
+      "supplier": "OS distribution package",
+      "description": "WPA2-PSK Wi-Fi access point daemon (Vandana_Gaming)."
+    },
+    {
+      "type": "application",
+      "name": "dnsmasq",
+      "version": "OS-pinned on Banana Pi",
+      "license": "GPL-2.0-only OR GPL-3.0-only",
+      "supplier": "OS distribution package",
+      "description": "Passenger DHCP (192.168.50.100-199) and local DNS (play.vandana.local) with quiet-dhcp enabled."
+    },
+    {
+      "type": "application",
+      "name": "nftables",
+      "version": "OS-pinned on Banana Pi",
+      "license": "GPL-2.0-only",
+      "supplier": "OS distribution package",
+      "description": "Default-deny passenger firewall and backend outbound isolation."
+    }
+  ],
+  "npmDependencies": [],
+  "npmDevDependencies": [],
+  "externalRuntimeServices": [],
+  "thirdPartyTrackers": []
+}

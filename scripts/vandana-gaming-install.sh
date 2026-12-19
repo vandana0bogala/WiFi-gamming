@@ -141,9 +141,12 @@ if command -v systemctl >/dev/null 2>&1; then
         > /etc/systemd/system/vandana-gaming.service
     cp "${CURRENT_LINK}/deployment/systemd/vandana-gaming-monitor.service" /etc/systemd/system/vandana-gaming-monitor.service
     cp "${CURRENT_LINK}/deployment/systemd/vandana-gaming-network.service" /etc/systemd/system/vandana-gaming-network.service
+    cp "${CURRENT_LINK}/deployment/systemd/vandana-privacy-cleanup.service" /etc/systemd/system/vandana-privacy-cleanup.service
+    cp "${CURRENT_LINK}/deployment/systemd/vandana-privacy-cleanup.timer" /etc/systemd/system/vandana-privacy-cleanup.timer
     systemctl daemon-reload
-    systemctl enable vandana-gaming.service vandana-gaming-monitor.service
+    systemctl enable vandana-gaming.service vandana-gaming-monitor.service vandana-privacy-cleanup.timer
     systemctl restart vandana-gaming.service vandana-gaming-monitor.service
+    systemctl start vandana-privacy-cleanup.timer
 fi
 if [[ -d /etc/logrotate.d ]]; then
     cp "${CURRENT_LINK}/deployment/logrotate/vandana-gaming" /etc/logrotate.d/vandana-gaming

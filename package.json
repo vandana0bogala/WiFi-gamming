@@ -11,6 +11,7 @@
     "start": "node backend/server/index.js",
     "start:lan": "VANDANA_HOST=0.0.0.0 node backend/server/index.js",
     "test": "node --test tests/api-and-engines.test.js",
+    "test:privacy": "node --test tests/privacy-and-security.test.js",
     "loadtest": "node tests/load-20-clients.test.js",
     "release": "bash scripts/vandana-gaming-build-release.sh"
   },

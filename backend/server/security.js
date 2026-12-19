@@ -34,11 +34,31 @@ function applySecurityHeaders(res) {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Frame-Options', 'DENY');
   res.setHeader('Referrer-Policy', 'no-referrer');
-  res.setHeader('Permissions-Policy', 'geolocation=(), microphone=(), camera=()');
+  res.setHeader(
+    'Permissions-Policy',
+    'geolocation=(), microphone=(), camera=(), usb=(), bluetooth=(), payment=(), interest-cohort=(), browsing-topics=()'
+  );
   res.setHeader(
     'Content-Security-Policy',
-    "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' ws: wss:; frame-ancestors 'none'; base-uri 'self'"
+    "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' ws: wss:; frame-ancestors 'none'; form-action 'self'; object-src 'none'; base-uri 'self'"
   );
+}
+
+/**
+ * Validates WebSocket Origin header to mitigate Cross-Site WebSocket Hijacking (CSWSH).
+ * Allows absent Origin (non-browser tools/tests) or exact Host match.
+ */
+function isValidWsOrigin(req) {
+  const origin = req.headers.origin;
+  if (!origin) return true;
+  const host = req.headers.host;
+  if (!host) return false;
+  try {
+    const parsed = new URL(origin);
+    return parsed.host === host;
+  } catch {
+    return false;
+  }
 }
 
 class SlidingWindowRateLimiter {
@@ -79,5 +99,6 @@ module.exports = {
   isValidId,
   safeClientIp,
   applySecurityHeaders,
+  isValidWsOrigin,
   SlidingWindowRateLimiter,
 };

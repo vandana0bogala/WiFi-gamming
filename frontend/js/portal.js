@@ -83,7 +83,8 @@
   function saveSession(player, token) {
     state.player = player;
     state.token = token;
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ player, token })); } catch { /* private mode */ }
+    // Privacy-by-design: sessionStorage clears automatically when the browser tab closes (zero cross-session tracking)
+    try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ player, token })); } catch { /* private mode */ }
     $('playerChip').textContent = player.displayName;
     $('playerChip').classList.remove('hidden');
     $('lobbyGreetingName').textContent = player.displayName;
@@ -92,13 +93,13 @@
   function clearSession() {
     state.player = null;
     state.token = null;
-    try { localStorage.removeItem(STORAGE_KEY); } catch { /* ignore */ }
+    try { sessionStorage.removeItem(STORAGE_KEY); } catch { /* ignore */ }
     $('playerChip').classList.add('hidden');
   }
 
   function loadStoredSession() {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
+      const raw = sessionStorage.getItem(STORAGE_KEY);
       return raw ? JSON.parse(raw) : null;
     } catch {
       return null;

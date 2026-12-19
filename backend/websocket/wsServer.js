@@ -2,6 +2,7 @@
 
 const crypto = require('node:crypto');
 const EventEmitter = require('node:events');
+const { isValidWsOrigin } = require('../server/security');
 
 const WS_GUID = '258EAFA5-E914-47DA-95CA-C5AB0DC85B11';
 const MAX_FRAME_BYTES = 16 * 1024; // 16 KB max client payload (anti-DoS for 2GB RAM target)
@@ -207,6 +208,12 @@ class WsServer extends EventEmitter {
 
       if (this.clients.size >= this.maxConnections) {
         socket.write('HTTP/1.1 503 Service Unavailable\r\nConnection: close\r\n\r\n');
+        socket.destroy();
+        return;
+      }
+
+      if (!isValidWsOrigin(req)) {
+        socket.write('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n');
         socket.destroy();
         return;
       }

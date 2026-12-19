@@ -310,7 +310,7 @@ class MultiplayerHub {
     const now = Date.now();
     for (const [client, meta] of this.clientMeta.entries()) {
       if (now - meta.lastSeenAt > this.config.wsTimeoutMs) {
-        this.logger?.debug('ws', 'Closing timed-out socket', { playerId: meta.playerId });
+        this.logger?.debug('ws', 'ws_client_timeout', { event: 'ws_client_timeout' });
         client.close(1001, 'Heartbeat timeout');
         continue;
       }
