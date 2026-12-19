@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#070d19">
+  <title>AIRFi Gaming Hub</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="stylesheet" href="/css/portal.css">
+  <link rel="stylesheet" href="/games/shared/game.css">
+</head>
+<body>
+  <header class="topbar">
+    <button class="brand-btn" id="brandHomeBtn" aria-label="AIRFi Home">
+      <img class="brand-logo" src="/assets/airfi-logo.svg" alt="AIRFi Gaming Hub">
+    </button>
+    <div class="topbar-right">
+      <span class="player-chip hidden" id="playerChip"></span>
+      <span class="conn-pill" id="connPill"><span class="dot"></span><span id="connText">Connecting</span></span>
+    </div>
+  </header>
+
+  <div class="banner hidden" id="connBanner">Connection lost — attempting to reconnect…</div>
+
+  <main class="container">
+    <!-- VIEW 1: Welcome / Name Entry -->
+    <section id="viewWelcome" class="card hero">
+      <div class="hero-badge">Offline Bus Wi-Fi • Local Multiplayer</div>
+      <h1>Play live with passengers onboard</h1>
+      <p>No app download and no internet required. Pick a nickname, jump into a room, and climb the AIRFi bus leaderboard.</p>
+
+      <form id="nameForm" class="name-form" novalidate>
+        <input id="playerNameInput" class="input" type="text" maxlength="18" autocomplete="nickname" placeholder="Enter your player name (e.g. Arjun)" aria-label="Player name" required>
+        <div id="nameError" class="error-text"></div>
+        <button type="submit" class="btn btn-primary" id="enterPortalBtn">Enter Gaming Hub</button>
+      </form>
+
+      <div class="qr-card">
+        <div class="qr-box" id="welcomeQr" aria-label="QR code to open AIRFi Gaming Hub"></div>
+        <div>
+          <div style="font-weight:700;font-size:14px;margin-bottom:4px;">Share with fellow passengers</div>
+          <div style="font-size:12px;color:#94a3b8;line-height:1.5;">
+            Wi-Fi: <strong id="qrSsid" style="color:#f8fafc;">AIRFi_Gaming</strong><br>
+            Open: <strong id="qrUrl" style="color:#38bdf8;">http://192.168.50.1</strong><br>
+            or <strong id="qrHost" style="color:#22c55e;">http://play.airfi.in</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: Lobby (Games, Rooms, Leaderboard) -->
+    <section id="viewLobby" class="hidden">
+      <div class="stats-strip">
+        <div class="stat-box">
+          <div class="stat-value" id="statOnline">0</div>
+          <div class="stat-label">Online</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-value" id="statRooms">0</div>
+          <div class="stat-label">Rooms</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-value" id="statGames">4</div>
+          <div class="stat-label">Games</div>
+        </div>
+      </div>
+
+      <div class="tabs" role="tablist">
+        <button class="tab-btn active" data-tab="games" role="tab">Games</button>
+        <button class="tab-btn" data-tab="rooms" role="tab">Live Rooms</button>
+        <button class="tab-btn" data-tab="leaderboard" role="tab">Leaderboard</button>
+      </div>
+
+      <div id="tabGames">
+        <div class="games-grid" id="gamesGrid"></div>
+      </div>
+
+      <div id="tabRooms" class="hidden">
+        <div class="room-header">
+          <div style="font-weight:700;">Open Multiplayer Rooms</div>
+          <button class="btn btn-secondary btn-sm" id="refreshRoomsBtn">Refresh</button>
+        </div>
+        <div class="rooms-list" id="roomsList"></div>
+      </div>
+
+      <div id="tabLeaderboard" class="hidden">
+        <div class="card">
+          <div class="filter-row" id="lbFilters"></div>
+          <div style="overflow-x:auto;">
+            <table class="leaderboard-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Player</th>
+                  <th>Score</th>
+                  <th>Wins</th>
+                  <th>Games</th>
+                </tr>
+              </thead>
+              <tbody id="lbBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card qr-card">
+        <div class="qr-box" id="lobbyQr"></div>
+        <div>
+          <div style="font-weight:700;font-size:14px;margin-bottom:4px;">Invite seatmates</div>
+          <div style="font-size:12px;color:#94a3b8;line-height:1.5;">
+            Scan to join <strong id="lobbyWifiSsid" style="color:#f8fafc;">AIRFi_Gaming</strong>.<br>
+            Portal URL: <strong id="lobbyPortalUrl" style="color:#38bdf8;">http://192.168.50.1</strong>
+          </div>
+          <button class="btn btn-secondary btn-sm" style="margin-top:10px;" id="changeNameBtn">Change Name</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: Active Room / Live Game -->
+    <section id="viewRoom" class="hidden">
+      <div class="card">
+        <div class="room-header">
+          <div>
+            <div style="font-size:12px;color:#94a3b8;text-transform:uppercase;letter-spacing:1px;" id="roomGameName">Game</div>
+            <h2 style="margin:2px 0 0;font-size:20px;">Room <span id="roomCode">---</span> <span class="pill" id="roomStatusPill">waiting</span></h2>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-success btn-sm" id="startGameBtn">Start Game</button>
+            <button class="btn btn-danger btn-sm" id="leaveRoomBtn">Leave</button>
+          </div>
+        </div>
+
+        <div class="room-players" id="roomPlayers"></div>
+
+        <div id="gameStage" class="game-stage"></div>
+
+        <div id="resultsPanel" class="results-overlay hidden"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    AIRFi (SR Networks) • Local Bus Wi-Fi Gaming Hub • <span id="footerVersion">v1.0.0</span> • Zero external internet required
+  </footer>
+
+  <div class="toast hidden" id="toast"></div>
+
+  <!-- All scripts strictly hosted locally — zero CDNs -->
+  <script src="/js/qrcode.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/wsClient.js"></script>
+  <script src="/games/shared/engine.js"></script>
+  <script src="/games/snake/index.js"></script>
+  <script src="/games/racing/index.js"></script>
+  <script src="/games/quiz/index.js"></script>
+  <script src="/games/tic-tac-toe/index.js"></script>
+  <script src="/js/portal.js"></script>
+</body>
+</html>

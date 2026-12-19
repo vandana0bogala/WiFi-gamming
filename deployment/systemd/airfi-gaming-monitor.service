@@ -1,0 +1,20 @@
+[Unit]
+Description=AIRFi Gaming Hub Resource & Network Telemetry Collector
+After=airfi-gaming.service
+Wants=airfi-gaming.service
+
+[Service]
+Type=simple
+User=root
+ExecStart=/opt/airfi-gaming/current/monitoring/airfi-monitor.sh --loop 30
+Restart=always
+RestartSec=10
+MemoryMax=64M
+Nice=15
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=airfi-gaming-monitor
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,23 @@
+# Stage B – Huawei E3372 USB 4G Modem Policy (PREPARED / INACTIVE)
+#
+# DO NOT activate this configuration until the Huawei E3372 is physically attached
+# and its exact USB VID:PID and operating mode (HiLink RNDIS/CDC-ECM vs Stick PPP/QMI/MBIM)
+# have been verified via `lsusb`, `dmesg`, and `ip -br addr`.
+#
+# Common Huawei E3372 USB IDs (for detection only — verify on actual device):
+#   12d1:1f01  Storage mode (needs usb_modeswitch)
+#   12d1:14dc  HiLink / CDC-ECM Ethernet mode (commonly exposes 192.168.8.0/24!)
+#   12d1:14db  HiLink / RNDIS mode
+#   12d1:1506  Stick / serial modem mode
+#
+# IMPORTANT: Passenger Wi-Fi uses 192.168.50.0/24, which does NOT overlap with
+# Huawei HiLink's default 192.168.8.0/24 subnet.
+
+E3372_ENABLED=0
+AUTO_FAILOVER=0
+WAN_PRIORITY="eth,4g"
+WAN_ETH_INTERFACE=""
+WAN_4G_INTERFACE=""
+WAN_HEALTH_TARGET="1.1.1.1"
+WAN_METRIC_PRIMARY=100
+WAN_METRIC_SECONDARY=200

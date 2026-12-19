@@ -1,0 +1,16 @@
+/var/log/airfi-gaming/*.log {
+    daily
+    missingok
+    rotate 7
+    compress
+    delaycompress
+    notifempty
+    maxsize 10M
+    create 0640 airfi-gaming airfi-gaming
+    sharedscripts
+    postrotate
+        if [ -f /run/nginx.pid ]; then
+            kill -USR1 "$(cat /run/nginx.pid)" 2>/dev/null || true
+        fi
+    endscript
+}

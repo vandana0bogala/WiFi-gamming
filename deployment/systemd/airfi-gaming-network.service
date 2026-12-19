@@ -1,0 +1,17 @@
+[Unit]
+Description=AIRFi Passenger Wi-Fi AP & Isolated Network Setup (Opt-In)
+# Enable ONLY after running diagnostics/airfi-hardware-audit.sh on the Banana Pi
+# and configuring /etc/airfi-gaming/network.conf with verified AP_INTERFACE & WAN_ETH_INTERFACE.
+After=network-online.target
+Wants=network-online.target
+Before=airfi-gaming.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/opt/airfi-gaming/current/network/airfi-network-apply.sh
+ExecStop=/opt/airfi-gaming/current/network/airfi-network-recover.sh
+TimeoutStartSec=45
+
+[Install]
+WantedBy=multi-user.target

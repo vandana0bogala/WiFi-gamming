@@ -1,0 +1,6 @@
+{
+  "id": "tic-tac-toe",
+  "name": "Tic-Tac-Toe",
+  "maxPlayersPerRoom": 2,
+  "renderer": "dom"
+}

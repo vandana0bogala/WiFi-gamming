@@ -1,0 +1,6 @@
+{
+  "id": "snake",
+  "name": "Snake Battle",
+  "maxPlayersPerRoom": 6,
+  "renderer": "canvas-2d"
+}

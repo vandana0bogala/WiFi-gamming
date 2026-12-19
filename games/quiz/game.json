@@ -1,0 +1,6 @@
+{
+  "id": "quiz",
+  "name": "Live Quiz",
+  "maxPlayersPerRoom": 4,
+  "renderer": "dom"
+}

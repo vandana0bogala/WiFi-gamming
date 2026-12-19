@@ -1,0 +1,44 @@
+#!/usr/sbin/nft -f
+# AIRFi Passenger Network Isolation & Optional NAT Template (nftables)
+# Uses a dedicated table `inet airfi_gaming` so existing system/remote-agent rules are NOT flushed!
+
+table inet airfi_gaming {
+    chain input_passenger {
+        type filter hook input priority 0; policy accept;
+
+        # Only enforce passenger restrictions on AP interface
+        iifname != "__AP_INTERFACE__" accept
+
+        # Allow established/related
+        ct state established,related accept
+
+        # Explicitly block SSH and common management ports from passenger Wi-Fi
+        tcp dport { __BLOCKED_PORTS__ } drop
+        udp dport { __BLOCKED_PORTS__ } drop
+
+        # Allow DHCP, DNS, Gaming Portal HTTP, and ICMP ping to gateway
+        udp dport { 53, 67, 68 } accept
+        tcp dport { 53, 80 } accept
+        ip protocol icmp accept
+
+        # Drop all other traffic aimed at the Banana Pi host from passengers
+        drop
+    }
+
+    chain forward_passenger {
+        type filter hook forward priority 0; policy accept;
+
+        # Prevent passenger-to-management-subnet lateral movement
+        iifname "__AP_INTERFACE__" oifname "__AP_INTERFACE__" drop
+
+        # Only allow outbound forwarding to active WAN when NAT is enabled
+        __FORWARD_RULES__
+    }
+}
+
+table ip airfi_nat {
+    chain postrouting {
+        type nat hook postrouting priority srcnat; policy accept;
+        __NAT_RULES__
+    }
+}

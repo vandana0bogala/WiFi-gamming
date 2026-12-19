@@ -1,0 +1,61 @@
+{
+  "maxSimultaneousPlayers": 20,
+  "games": [
+    {
+      "id": "snake",
+      "name": "Snake Battle",
+      "shortName": "Snake",
+      "description": "Fast multiplayer arena snake. Eat power orbs, trap rivals, survive the longest!",
+      "minPlayers": 1,
+      "maxPlayersPerRoom": 6,
+      "targetAllocation": 6,
+      "maxRooms": 3,
+      "accent": "#22c55e",
+      "tickRateHz": 8,
+      "roundDurationSec": 90,
+      "enabled": true
+    },
+    {
+      "id": "racing",
+      "name": "Mini Racing",
+      "shortName": "Racing",
+      "description": "Top-down 3-lap circuit duel. Nail the apex, dodge bumps, cross the line first!",
+      "minPlayers": 1,
+      "maxPlayersPerRoom": 6,
+      "targetAllocation": 6,
+      "maxRooms": 3,
+      "accent": "#38bdf8",
+      "tickRateHz": 15,
+      "laps": 3,
+      "roundDurationSec": 120,
+      "enabled": true
+    },
+    {
+      "id": "quiz",
+      "name": "Live Quiz",
+      "shortName": "Quiz",
+      "description": "Beat the clock on travel, geography, science, and tech trivia for bonus speed points.",
+      "minPlayers": 1,
+      "maxPlayersPerRoom": 4,
+      "targetAllocation": 4,
+      "maxRooms": 4,
+      "accent": "#f59e0b",
+      "questionsPerRound": 8,
+      "questionTimeSec": 15,
+      "enabled": true
+    },
+    {
+      "id": "tic-tac-toe",
+      "name": "Tic-Tac-Toe",
+      "shortName": "XO Duel",
+      "description": "Classic 2-player head-to-head showdown. Quick rounds, instant rematch!",
+      "minPlayers": 2,
+      "maxPlayersPerRoom": 2,
+      "targetAllocation": 4,
+      "maxRooms": 6,
+      "accent": "#a78bfa",
+      "turnTimeSec": 20,
+      "enabled": true
+    }
+  ]
+}

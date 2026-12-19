@@ -1,0 +1,278 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+
+const { createServerInstance } = require('../backend/server/index');
+const { SnakeEngine } = require('../backend/services/engines/snakeEngine');
+const { RacingEngine } = require('../backend/services/engines/racingEngine');
+const { QuizEngine } = require('../backend/services/engines/quizEngine');
+const { TicTacToeEngine } = require('../backend/services/engines/ticTacToeEngine');
+const { createDatabase, Repository } = require('../backend/services/database');
+const { sanitizePlayerName } = require('../backend/server/security');
+const { redact } = require('../backend/server/logger');
+const qr = require('../frontend/js/qrcode');
+
+async function withServer(fn, overrides = {}) {
+  const inst = createServerInstance({
+    host: '127.0.0.1',
+    port: 0,
+    dbPath: ':memory:',
+    logLevel: 'error',
+    internalMetricsToken: 'test-secret-token',
+    ...overrides,
+  });
+  const addr = await inst.start();
+  const baseUrl = `http://127.0.0.1:${addr.port}`;
+  const wsUrl = `ws://127.0.0.1:${addr.port}/ws`;
+  try {
+    await fn({ inst, baseUrl, wsUrl });
+  } finally {
+    await inst.stop();
+  }
+}
+
+function connectWs(wsUrl) {
+  return new Promise((resolve, reject) => {
+    const ws = new WebSocket(wsUrl);
+    const queue = [];
+    const waiters = [];
+    ws.onmessage = (ev) => {
+      const msg = JSON.parse(ev.data);
+      if (waiters.length > 0) {
+        const idx = waiters.findIndex((w) => w.pred(msg));
+        if (idx !== -1) {
+          const [w] = waiters.splice(idx, 1);
+          clearTimeout(w.timer);
+          w.resolve(msg);
+          return;
+        }
+      }
+      queue.push(msg);
+    };
+    ws.onopen = () => resolve({
+      ws,
+      send: (obj) => ws.send(JSON.stringify(obj)),
+      nextMessage: (pred = () => true, timeoutMs = 4000) => {
+        const qIdx = queue.findIndex(pred);
+        if (qIdx !== -1) return Promise.resolve(queue.splice(qIdx, 1)[0]);
+        return new Promise((res, rej) => {
+          const timer = setTimeout(() => rej(new Error('WS message timeout')), timeoutMs);
+          waiters.push({ pred, resolve: res, timer });
+        });
+      },
+      close: () => new Promise((res) => {
+        if (ws.readyState === WebSocket.CLOSED) return res();
+        ws.onclose = () => res();
+        ws.close();
+      }),
+    });
+    ws.onerror = (err) => reject(err);
+  });
+}
+
+test('security: sanitizePlayerName rejects XSS/control chars and accepts valid names', () => {
+  assert.equal(sanitizePlayerName('Arjun K'), 'Arjun K');
+  assert.equal(sanitizePlayerName('Player_01'), 'Player_01');
+  assert.equal(sanitizePlayerName('A'), null);
+  assert.equal(sanitizePlayerName('<script>alert(1)</script>'), null);
+  assert.equal(sanitizePlayerName('   '), null);
+});
+
+test('security: logger redacts secrets and passphrases', () => {
+  const out = redact('wpa_passphrase=SuperSecret123 token=abc123 Authorization: Bearer eyJhbGciOi');
+  assert.ok(!out.includes('SuperSecret123'));
+  assert.ok(!out.includes('abc123'));
+  assert.ok(!out.includes('eyJhbGciOi'));
+});
+
+test('qr: generates valid SVG matrices for portal URLs', () => {
+  const svg1 = qr.renderSvg('http://192.168.50.1', 2);
+  const svg2 = qr.renderSvg('http://play.airfi.in', 2);
+  assert.ok(svg1.startsWith('<svg') && svg1.includes('<path d='));
+  assert.ok(svg2.startsWith('<svg') && svg2.includes('<path d='));
+  const m1 = qr.generateMatrix('http://192.168.50.1');
+  assert.equal(m1.length, 25); // Version 2 (25x25) for 19 bytes
+  assert.equal(m1[0][0], 1); // Top-left finder corner
+});
+
+test('sqlite3 CLI fallback driver works identically for ARM Node 18/20 targets', () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'airfi-cli-db-'));
+  const dbPath = path.join(tmpDir, 'test.db');
+  try {
+    const db = createDatabase({
+      dbPath,
+      schemaPath: path.resolve(__dirname, '..', 'database', 'schema.sql'),
+      driver: 'cli',
+    });
+    const repo = new Repository(db);
+    repo.upsertPlayer({
+      playerId: 'p_cli1',
+      displayName: "O'Brien",
+      tokenHash: 'deadbeef',
+      createdAt: 1000,
+      lastSeenAt: 1000,
+      expiresAt: 9999999999999,
+    });
+    const loaded = repo.getPlayerById('p_cli1');
+    assert.equal(loaded.display_name, "O'Brien");
+    db.close();
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
+test('SnakeEngine: server-authoritative movement ignores client score injection', () => {
+  const eng = new SnakeEngine({ tickRateHz: 8, roundDurationSec: 60 });
+  const players = [{ playerId: 'p1', displayName: 'A' }, { playerId: 'p2', displayName: 'B' }];
+  eng.start(players);
+  eng.handleInput('p1', { dir: 'down', score: 999999 });
+  eng.tick(Date.now());
+  const s1 = eng.getState().snakes.find((s) => s.playerId === 'p1');
+  assert.ok(s1.score < 100, 'Client-supplied score must be ignored');
+});
+
+test('RacingEngine: ignores client coordinates and clamps steering/throttle', () => {
+  const eng = new RacingEngine({ tickRateHz: 15, laps: 3, roundDurationSec: 120 });
+  eng.start([{ playerId: 'r1', displayName: 'Racer' }]);
+  const before = eng.getState().cars[0].x;
+  eng.handleInput('r1', { throttle: 999, steer: -999, x: 777, lap: 3, finished: true });
+  eng.tick(Date.now() + 100);
+  const after = eng.getState().cars[0];
+  assert.equal(after.lap, 0);
+  assert.equal(after.finished, false);
+  assert.notEqual(after.x, 777);
+  assert.ok(after.x > before);
+});
+
+test('QuizEngine: hides correctIndex during active question & scores accurately', () => {
+  const bank = {
+    questions: [
+      { id: 'q1', category: 'Test', question: '2+2?', options: ['3', '4', '5', '6'], correctIndex: 1 },
+    ],
+  };
+  const eng = new QuizEngine({ questionsPerRound: 1, questionTimeSec: 15 }, bank);
+  eng.start([{ playerId: 'q_a', displayName: 'Alice' }, { playerId: 'q_b', displayName: 'Bob' }]);
+  const activeState = eng.getState();
+  assert.equal(activeState.question.correctIndex, null);
+  eng.handleInput('q_a', { optionIndex: 1, score: 99999 });
+  eng.handleInput('q_b', { optionIndex: 0 });
+  const revealState = eng.getState();
+  assert.equal(revealState.phase, 'reveal');
+  assert.equal(revealState.question.correctIndex, 1);
+  const a = revealState.standings.find((s) => s.playerId === 'q_a');
+  const b = revealState.standings.find((s) => s.playerId === 'q_b');
+  assert.ok(a.score >= 100 && a.score <= 180);
+  assert.equal(b.score, 0);
+});
+
+test('TicTacToeEngine: enforces turns and detects winner', () => {
+  const eng = new TicTacToeEngine({ turnTimeSec: 20 });
+  eng.start([{ playerId: 'x', displayName: 'Xman' }, { playerId: 'o', displayName: 'Oman' }]);
+  assert.equal(eng.handleInput('o', { cell: 0 }).reason, 'not_your_turn');
+  assert.equal(eng.handleInput('x', { cell: 0 }).ok, true);
+  assert.equal(eng.handleInput('o', { cell: 0 }).reason, 'cell_occupied');
+  eng.handleInput('o', { cell: 3 });
+  eng.handleInput('x', { cell: 1 });
+  eng.handleInput('o', { cell: 4 });
+  const win = eng.handleInput('x', { cell: 2 });
+  assert.equal(win.finished, true);
+  assert.equal(win.winnerId, 'x');
+});
+
+test('HTTP + WebSocket end-to-end: auth, captive redirect, room isolation, Tic-Tac-Toe match & leaderboard', async () => {
+  await withServer(async ({ baseUrl, wsUrl }) => {
+    // Health & internal metrics auth
+    const health = await fetch(`${baseUrl}/api/health`).then((r) => r.json());
+    assert.equal(health.status, 'ok');
+
+    const denied = await fetch(`${baseUrl}/api/internal/metrics`);
+    assert.equal(denied.status, 403);
+    const allowed = await fetch(`${baseUrl}/api/internal/metrics`, {
+      headers: { Authorization: 'Bearer test-secret-token' },
+    });
+    assert.equal(allowed.status, 200);
+
+    // Captive portal probe redirect
+    const probe = await fetch(`${baseUrl}/generate_204`, { redirect: 'manual' });
+    assert.equal(probe.status, 302);
+
+    // Register 2 players
+    const p1 = await fetch(`${baseUrl}/api/players/register`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ displayName: 'Priya' }),
+    }).then((r) => r.json());
+    const p2 = await fetch(`${baseUrl}/api/players/register`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ displayName: 'Rohan' }),
+    }).then((r) => r.json());
+
+    const c1 = await connectWs(wsUrl);
+    const c2 = await connectWs(wsUrl);
+
+    await c1.nextMessage((m) => m.type === 'welcome');
+    await c2.nextMessage((m) => m.type === 'welcome');
+
+    c1.send({ type: 'auth', playerId: p1.player.playerId, token: p1.token });
+    c2.send({ type: 'auth', playerId: p2.player.playerId, token: p2.token });
+    await c1.nextMessage((m) => m.type === 'auth_ok');
+    await c2.nextMessage((m) => m.type === 'auth_ok');
+
+    // Join Tic-Tac-Toe -> auto-starts when 2nd player joins
+    c1.send({ type: 'join_room', gameId: 'tic-tac-toe' });
+    const j1 = await c1.nextMessage((m) => m.type === 'joined_room');
+    c2.send({ type: 'join_room', roomId: j1.room.roomId });
+    await c2.nextMessage((m) => m.type === 'joined_room');
+
+    // Play quick win for p1 (cells 0, 1, 2)
+    c1.send({ type: 'input', payload: { cell: 0 } });
+    await c2.nextMessage((m) => m.type === 'game_state' && m.state.board[0] === 'X');
+    c2.send({ type: 'input', payload: { cell: 3 } });
+    await c1.nextMessage((m) => m.type === 'game_state' && m.state.board[3] === 'O');
+    c1.send({ type: 'input', payload: { cell: 1 } });
+    await c2.nextMessage((m) => m.type === 'game_state' && m.state.board[1] === 'X');
+    c2.send({ type: 'input', payload: { cell: 4 } });
+    await c1.nextMessage((m) => m.type === 'game_state' && m.state.board[4] === 'O');
+    c1.send({ type: 'input', payload: { cell: 2 } });
+
+    const done = await c1.nextMessage((m) => m.type === 'game_finished');
+    assert.equal(done.winnerId, p1.player.playerId);
+
+    // Leaderboard persisted in SQLite
+    const lb = await fetch(`${baseUrl}/api/leaderboard?gameId=tic-tac-toe`).then((r) => r.json());
+    assert.equal(lb.entries.length, 2);
+    assert.equal(lb.entries[0].display_name, 'Priya');
+    assert.equal(lb.entries[0].wins, 1);
+
+    await c1.close();
+    await c2.close();
+  });
+});
+
+test('Reconnection restores authenticated player seamlessly', async () => {
+  await withServer(async ({ baseUrl, wsUrl }) => {
+    const p1 = await fetch(`${baseUrl}/api/players/register`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ displayName: 'Vikram' }),
+    }).then((r) => r.json());
+
+    const c1 = await connectWs(wsUrl);
+    await c1.nextMessage((m) => m.type === 'welcome');
+    c1.send({ type: 'auth', playerId: p1.player.playerId, token: p1.token });
+    await c1.nextMessage((m) => m.type === 'auth_ok');
+    c1.send({ type: 'join_room', gameId: 'snake' });
+    const joined = await c1.nextMessage((m) => m.type === 'joined_room');
+    await c1.close();
+
+    // Reconnect with same token
+    const c2 = await connectWs(wsUrl);
+    await c2.nextMessage((m) => m.type === 'welcome');
+    c2.send({ type: 'auth', playerId: p1.player.playerId, token: p1.token });
+    const authOk = await c2.nextMessage((m) => m.type === 'auth_ok');
+    assert.equal(authOk.rejoinedRoom.roomId, joined.room.roomId);
+    await c2.close();
+  });
+});

@@ -1,0 +1,29 @@
+{
+  "product": "airfi-gaming-hub",
+  "vendor": "AIRFi (SR Networks)",
+  "version": "1.0.0",
+  "targetHardware": "Banana Pi BPI-M4 (2GB RAM)",
+  "installPath": "/opt/airfi-gaming",
+  "configPath": "/etc/airfi-gaming",
+  "dataPath": "/var/lib/airfi-gaming",
+  "logPath": "/var/log/airfi-gaming",
+  "services": [
+    "airfi-gaming.service",
+    "airfi-gaming-monitor.service",
+    "airfi-gaming-network.service (opt-in after Wi-Fi AP validation)"
+  ],
+  "protectedServices": [
+    "remote-agent.service"
+  ],
+  "deploymentCommands": {
+    "audit": "bash diagnostics/airfi-hardware-audit.sh --output /tmp/airfi-bpi-audit.txt",
+    "install": "sudo bash scripts/airfi-gaming-install.sh",
+    "update": "sudo bash scripts/airfi-gaming-update.sh <release.tar.gz>",
+    "status": "sudo bash scripts/airfi-gaming-status.sh",
+    "health": "sudo bash scripts/airfi-gaming-health.sh",
+    "diagnostics": "sudo bash scripts/airfi-gaming-diagnostics.sh",
+    "collectLogs": "sudo bash scripts/airfi-gaming-collect-logs.sh",
+    "rollback": "sudo bash scripts/airfi-gaming-rollback.sh"
+  },
+  "note": "Uses only standard file-transfer and remote shell execution. Does not require or assume undocumented Connect AIRFi APIs."
+}

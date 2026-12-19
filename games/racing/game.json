@@ -1,0 +1,6 @@
+{
+  "id": "racing",
+  "name": "Mini Racing",
+  "maxPlayersPerRoom": 6,
+  "renderer": "canvas-2d"
+}

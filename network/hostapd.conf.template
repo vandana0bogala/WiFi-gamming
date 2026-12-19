@@ -1,0 +1,36 @@
+# AIRFi Passenger Wi-Fi Access Point Template (hostapd)
+# Rendered safely by network/airfi-network-apply.sh ONLY after verifying AP mode via `iw list`.
+# Never commit a rendered hostapd.conf containing a real WPA passphrase.
+
+interface=__AP_INTERFACE__
+driver=nl80211
+ssid=__AP_SSID__
+country_code=__AP_COUNTRY_CODE__
+ieee80211d=1
+
+hw_mode=__AP_HW_MODE__
+channel=__AP_CHANNEL__
+ieee80211n=1
+wmm_enabled=1
+max_num_sta=__AP_MAX_CLIENTS__
+
+auth_algs=1
+ignore_broadcast_ssid=0
+
+# WPA2-PSK (CCMP only — no legacy WEP/TKIP)
+wpa=2
+wpa_passphrase=__AP_WPA_PASSPHRASE__
+wpa_key_mgmt=WPA-PSK
+rsn_pairwise=CCMP
+
+# Prevent client-to-client Wi-Fi layer issues; game traffic flows through the server on 192.168.50.1
+ap_isolate=1
+
+# Operational logging (systemd/journald captures stdout/stderr)
+logger_syslog=-1
+logger_syslog_level=2
+logger_stdout=-1
+logger_stdout_level=2
+
+ctrl_interface=/run/hostapd
+ctrl_interface_group=0

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 48" role="img" aria-label="AIRFi">
+  <defs>
+    <linearGradient id="airfiGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#22c55e"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="4" width="40" height="40" rx="11" fill="url(#airfiGrad)"/>
+  <path d="M12 28c5.5-5.5 14.5-5.5 20 0" fill="none" stroke="#0b1120" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M16.5 32.5c3.2-3.2 7.8-3.2 11 0" fill="none" stroke="#0b1120" stroke-width="3.2" stroke-linecap="round"/>
+  <circle cx="22" cy="36.5" r="2.2" fill="#0b1120"/>
+  <path d="M15 19l7-6 7 6" fill="none" stroke="#0b1120" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="52" y="31" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="28" font-weight="800" letter-spacing="0.5" fill="#f8fafc">AIR<tspan fill="#38bdf8">Fi</tspan></text>
+  <text x="53" y="43" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="8.5" font-weight="600" letter-spacing="2.2" fill="#94a3b8">GAMING HUB</text>
+</svg>
