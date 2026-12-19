@@ -47,7 +47,7 @@
           : `${state.timeLeftSec}s left • ${state.answeredCount}/${state.totalPlayers} answered`;
 
         card.innerHTML = '';
-        const bar = el('div', 'timer-bar');
+        const bar = el('div', 'timer-bar' + (state.phase === 'question' && state.timeLeftSec <= 4 ? ' urgent' : ''));
         const fill = el('div');
         const maxSec = state.phase === 'reveal' ? 3 : 15;
         fill.style.width = `${Math.max(0, Math.min(100, (state.timeLeftSec / maxSec) * 100))}%`;
@@ -62,7 +62,8 @@
         const locked = state.phase !== 'question' || alreadyAnswered;
 
         state.question.options.forEach((opt, idx) => {
-          const btn = el('button', 'quiz-opt', `${String.fromCharCode(65 + idx)}. ${opt}`);
+          const btn = el('button', 'quiz-opt');
+          btn.append(el('span', 'opt-badge', String.fromCharCode(65 + idx)), document.createTextNode(opt));
           btn.type = 'button';
           btn.disabled = locked;
           if (state.phase === 'reveal' || state.phase === 'finished') {

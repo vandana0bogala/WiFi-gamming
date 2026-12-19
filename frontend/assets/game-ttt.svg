@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 128" role="img" aria-label="Tic-Tac-Toe">
+  <defs>
+    <linearGradient id="ttBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2e1065"/>
+      <stop offset="100%" stop-color="#071321"/>
+    </linearGradient>
+  </defs>
+  <rect width="320" height="128" fill="url(#ttBg)"/>
+  <g transform="translate(106,12)">
+    <line x1="36" y1="0" x2="36" y2="104" stroke="#64748b" stroke-width="3" stroke-linecap="round"/>
+    <line x1="72" y1="0" x2="72" y2="104" stroke="#64748b" stroke-width="3" stroke-linecap="round"/>
+    <line x1="0" y1="35" x2="108" y2="35" stroke="#64748b" stroke-width="3" stroke-linecap="round"/>
+    <line x1="0" y1="69" x2="108" y2="69" stroke="#64748b" stroke-width="3" stroke-linecap="round"/>
+    <!-- Winning diagonal X -->
+    <line x1="10" y1="10" x2="98" y2="94" stroke="#22c55e" stroke-opacity="0.35" stroke-width="10" stroke-linecap="round"/>
+    <g stroke="#38bdf8" stroke-width="5" stroke-linecap="round">
+      <path d="M9 8l18 18M27 8L9 26"/>
+      <path d="M45 43l18 18M63 43L45 61"/>
+      <path d="M81 78l18 18M99 78L81 96"/>
+    </g>
+    <g fill="none" stroke="#fbbf24" stroke-width="4.5">
+      <circle cx="90" cy="17" r="9"/>
+      <circle cx="18" cy="87" r="9"/>
+    </g>
+  </g>
+</svg>

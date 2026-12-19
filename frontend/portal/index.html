@@ -2,19 +2,23 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="theme-color" content="#070d19">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#060c18">
+  <meta name="apple-mobile-web-app-capable" content="yes">
   <title>Vandana Wi-Fi Gaming Hub</title>
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
   <link rel="stylesheet" href="/css/portal.css">
   <link rel="stylesheet" href="/games/shared/game.css">
 </head>
 <body>
+  <div class="ambient-bg" aria-hidden="true"></div>
+
   <header class="topbar">
-    <button class="brand-btn" id="brandHomeBtn" aria-label="Vandana Gaming Hub Home">
+    <button class="brand-btn" id="brandHomeBtn" aria-label="Vandana Wi-Fi Gaming Hub Home">
       <img class="brand-logo" src="/assets/vandana-logo.svg" alt="Vandana Wi-Fi Gaming Hub">
     </button>
     <div class="topbar-right">
+      <button class="icon-btn" id="soundToggleBtn" type="button" title="Toggle sound effects" aria-label="Toggle sound effects">🔊</button>
       <span class="player-chip hidden" id="playerChip"></span>
       <span class="conn-pill" id="connPill"><span class="dot"></span><span id="connText">Connecting</span></span>
     </div>
@@ -24,40 +28,70 @@
 
   <main class="container">
     <!-- VIEW 1: Welcome / Name Entry -->
-    <section id="viewWelcome" class="card hero">
-      <div class="hero-badge">Offline Bus Wi-Fi • Local Multiplayer</div>
-      <h1>Play live with passengers onboard</h1>
-      <p>No app download and no internet required. Pick a nickname, jump into a room, and climb the Vandana Wi-Fi Gaming Hub leaderboard.</p>
+    <section id="viewWelcome" class="fade-in">
+      <div class="card hero">
+        <div class="hero-badge"><span class="pulse-dot"></span> Offline Bus Wi-Fi • Local Multiplayer</div>
+        <h1>Play live with fellow passengers</h1>
+        <p class="hero-sub">Zero app install. Zero mobile data. Pick a nickname, join a room, and race to the top of the onboard leaderboard.</p>
 
-      <form id="nameForm" class="name-form" novalidate>
-        <input id="playerNameInput" class="input" type="text" maxlength="18" autocomplete="nickname" placeholder="Enter your player name (e.g. Arjun)" aria-label="Player name" required>
-        <div id="nameError" class="error-text"></div>
-        <button type="submit" class="btn btn-primary" id="enterPortalBtn">Enter Gaming Hub</button>
-      </form>
+        <div class="steps-strip" aria-label="How to play">
+          <div class="step-item"><span class="step-num">1</span><span>Pick name</span></div>
+          <div class="step-item"><span class="step-num">2</span><span>Join room</span></div>
+          <div class="step-item"><span class="step-num">3</span><span>Play live</span></div>
+        </div>
 
-      <div class="qr-card">
-        <div class="qr-box" id="welcomeQr" aria-label="QR code to open Vandana Wi-Fi Gaming Hub"></div>
-        <div>
-          <div style="font-weight:700;font-size:14px;margin-bottom:4px;">Share with fellow passengers</div>
-          <div style="font-size:12px;color:#94a3b8;line-height:1.5;">
-            Wi-Fi: <strong id="qrSsid" style="color:#f8fafc;">Vandana_Gaming</strong><br>
-            Open: <strong id="qrUrl" style="color:#38bdf8;">http://192.168.50.1</strong><br>
-            or <strong id="qrHost" style="color:#22c55e;">http://play.vandana.local</strong>
+        <form id="nameForm" class="name-form" novalidate>
+          <input id="playerNameInput" class="input input-lg" type="text" maxlength="18" autocomplete="nickname" placeholder="Enter your nickname (e.g. Arjun)" aria-label="Player name" required>
+          <div class="quick-names" aria-label="Quick nickname suggestions">
+            <span class="quick-label">Quick pick:</span>
+            <button type="button" class="quick-chip" data-name="Roadster">Roadster</button>
+            <button type="button" class="quick-chip" data-name="Turbo">Turbo</button>
+            <button type="button" class="quick-chip" data-name="Ace">Ace</button>
+            <button type="button" class="quick-chip" data-name="Nova">Nova</button>
+            <button type="button" class="quick-chip" data-name="Star">Star</button>
           </div>
+          <div id="nameError" class="error-text" role="alert"></div>
+          <button type="submit" class="btn btn-primary btn-lg" id="enterPortalBtn">Enter Gaming Hub →</button>
+        </form>
+      </div>
+
+      <div class="card qr-card">
+        <div class="qr-box" id="welcomeQr" aria-label="QR code to open Vandana Wi-Fi Gaming Hub"></div>
+        <div class="qr-details">
+          <div class="qr-title">Invite seatmates to join</div>
+          <div class="qr-meta">
+            Wi-Fi: <strong id="qrSsid">Vandana_Gaming</strong><br>
+            URL: <strong id="qrUrl" class="accent-text">http://192.168.50.1</strong><br>
+            Alt: <strong id="qrHost" class="success-text">http://play.vandana.local</strong>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="copyWelcomeUrlBtn">Copy Link</button>
         </div>
       </div>
+
+      <details class="card tip-card">
+        <summary>Portal not opening on another phone?</summary>
+        <p>Keep connected to <strong>Vandana_Gaming</strong>, briefly pause Mobile Data if your phone switches to 4G/5G automatically, and open <strong>http://192.168.50.1</strong> in Chrome or Safari.</p>
+      </details>
     </section>
 
-    <!-- VIEW 2: Lobby (Games, Rooms, Leaderboard) -->
-    <section id="viewLobby" class="hidden">
+    <!-- VIEW 2: Lobby (Games, Live Rooms, Leaderboard) -->
+    <section id="viewLobby" class="hidden fade-in">
+      <div class="lobby-welcome">
+        <div>
+          <div class="lobby-eyebrow">Onboard Arena</div>
+          <h2 class="lobby-title">Ready to play, <span id="lobbyGreetingName" class="accent-text">Player</span>?</h2>
+        </div>
+        <button class="btn btn-secondary btn-sm" id="changeNameBtn" type="button">Edit Name</button>
+      </div>
+
       <div class="stats-strip">
         <div class="stat-box">
-          <div class="stat-value" id="statOnline">0</div>
+          <div class="stat-value" id="statOnline">0<span class="stat-denom">/20</span></div>
           <div class="stat-label">Online</div>
         </div>
         <div class="stat-box">
           <div class="stat-value" id="statRooms">0</div>
-          <div class="stat-label">Rooms</div>
+          <div class="stat-label">Live Rooms</div>
         </div>
         <div class="stat-box">
           <div class="stat-value" id="statGames">4</div>
@@ -66,9 +100,9 @@
       </div>
 
       <div class="tabs" role="tablist">
-        <button class="tab-btn active" data-tab="games" role="tab">Games</button>
-        <button class="tab-btn" data-tab="rooms" role="tab">Live Rooms</button>
-        <button class="tab-btn" data-tab="leaderboard" role="tab">Leaderboard</button>
+        <button class="tab-btn active" data-tab="games" role="tab" aria-selected="true">Games</button>
+        <button class="tab-btn" data-tab="rooms" role="tab" aria-selected="false">Live Rooms <span class="tab-badge hidden" id="roomsTabBadge">0</span></button>
+        <button class="tab-btn" data-tab="leaderboard" role="tab" aria-selected="false">Leaderboard</button>
       </div>
 
       <div id="tabGames">
@@ -77,8 +111,11 @@
 
       <div id="tabRooms" class="hidden">
         <div class="room-header">
-          <div style="font-weight:700;">Open Multiplayer Rooms</div>
-          <button class="btn btn-secondary btn-sm" id="refreshRoomsBtn">Refresh</button>
+          <div>
+            <div style="font-weight:800;font-size:16px;">Open Multiplayer Rooms</div>
+            <div style="font-size:12px;color:#94a3b8;">Join an active session or create a fresh room for friends.</div>
+          </div>
+          <button class="btn btn-secondary btn-sm" id="refreshRoomsBtn" type="button">Refresh</button>
         </div>
         <div class="rooms-list" id="roomsList"></div>
       </div>
@@ -86,6 +123,7 @@
       <div id="tabLeaderboard" class="hidden">
         <div class="card">
           <div class="filter-row" id="lbFilters"></div>
+          <div id="lbPodium" class="podium hidden"></div>
           <div style="overflow-x:auto;">
             <table class="leaderboard-table">
               <thead>
@@ -105,28 +143,32 @@
 
       <div class="card qr-card">
         <div class="qr-box" id="lobbyQr"></div>
-        <div>
-          <div style="font-weight:700;font-size:14px;margin-bottom:4px;">Invite seatmates</div>
-          <div style="font-size:12px;color:#94a3b8;line-height:1.5;">
-            Scan to join <strong id="lobbyWifiSsid" style="color:#f8fafc;">Vandana_Gaming</strong>.<br>
-            Portal URL: <strong id="lobbyPortalUrl" style="color:#38bdf8;">http://192.168.50.1</strong>
+        <div class="qr-details">
+          <div class="qr-title">Share with passengers nearby</div>
+          <div class="qr-meta">
+            Scan to join <strong id="lobbyWifiSsid">Vandana_Gaming</strong><br>
+            <strong id="lobbyPortalUrl" class="accent-text">http://192.168.50.1</strong>
           </div>
-          <button class="btn btn-secondary btn-sm" style="margin-top:10px;" id="changeNameBtn">Change Name</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="copyLobbyUrlBtn">Copy Link</button>
         </div>
       </div>
     </section>
 
     <!-- VIEW 3: Active Room / Live Game -->
-    <section id="viewRoom" class="hidden">
-      <div class="card">
+    <section id="viewRoom" class="hidden fade-in">
+      <div class="card room-shell">
         <div class="room-header">
           <div>
-            <div style="font-size:12px;color:#94a3b8;text-transform:uppercase;letter-spacing:1px;" id="roomGameName">Game</div>
-            <h2 style="margin:2px 0 0;font-size:20px;">Room <span id="roomCode">---</span> <span class="pill" id="roomStatusPill">waiting</span></h2>
+            <div class="room-eyebrow" id="roomGameName">Game</div>
+            <div class="room-title-line">
+              <h2 class="room-heading">Room <span id="roomCode">---</span></h2>
+              <button type="button" class="pill pill-btn" id="copyRoomCodeBtn" title="Copy room code">Copy</button>
+              <span class="pill status-pill" id="roomStatusPill">waiting</span>
+            </div>
           </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="btn btn-success btn-sm" id="startGameBtn">Start Game</button>
-            <button class="btn btn-danger btn-sm" id="leaveRoomBtn">Leave</button>
+          <div class="room-actions">
+            <button class="btn btn-success btn-sm" id="startGameBtn" type="button">Start Game</button>
+            <button class="btn btn-danger btn-sm" id="leaveRoomBtn" type="button">Leave</button>
           </div>
         </div>
 
@@ -140,12 +182,13 @@
   </main>
 
   <footer class="footer">
-    Vandana • Local Bus Wi-Fi Gaming Hub • <span id="footerVersion">v1.0.0</span> • Zero external internet required
+    <strong>Vandana</strong> • Independent Local Bus Wi-Fi Gaming Hub • <span id="footerVersion">v1.0.0</span> • Works offline
   </footer>
 
-  <div class="toast hidden" id="toast"></div>
+  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
 
   <!-- All scripts strictly hosted locally — zero CDNs -->
+  <script src="/js/audio.js"></script>
   <script src="/js/qrcode.js"></script>
   <script src="/js/api.js"></script>
   <script src="/js/wsClient.js"></script>

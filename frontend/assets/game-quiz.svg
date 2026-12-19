@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 128" role="img" aria-label="Live Quiz">
+  <defs>
+    <linearGradient id="qzBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#451a03"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+  </defs>
+  <rect width="320" height="128" fill="url(#qzBg)"/>
+  <circle cx="88" cy="64" r="40" fill="#f59e0b" fill-opacity="0.16" stroke="#fbbf24" stroke-width="3"/>
+  <text x="88" y="80" text-anchor="middle" font-family="system-ui, sans-serif" font-size="48" font-weight="900" fill="#fde68a">?</text>
+  <g font-family="system-ui, sans-serif" font-size="13" font-weight="800">
+    <rect x="150" y="24" width="70" height="34" rx="9" fill="#1e293b" stroke="#475569"/>
+    <text x="185" y="46" text-anchor="middle" fill="#cbd5e1">A</text>
+    <rect x="230" y="24" width="70" height="34" rx="9" fill="#14532d" stroke="#22c55e" stroke-width="2"/>
+    <text x="265" y="46" text-anchor="middle" fill="#bbf7d0">B ✓</text>
+    <rect x="150" y="68" width="70" height="34" rx="9" fill="#1e293b" stroke="#475569"/>
+    <text x="185" y="90" text-anchor="middle" fill="#cbd5e1">C</text>
+    <rect x="230" y="68" width="70" height="34" rx="9" fill="#1e293b" stroke="#475569"/>
+    <text x="265" y="90" text-anchor="middle" fill="#cbd5e1">D</text>
+  </g>
+</svg>

@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 128" role="img" aria-label="Mini Racing">
+  <defs>
+    <linearGradient id="rcBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#082f49"/>
+      <stop offset="100%" stop-color="#071321"/>
+    </linearGradient>
+  </defs>
+  <rect width="320" height="128" fill="url(#rcBg)"/>
+  <!-- Oval track -->
+  <ellipse cx="160" cy="64" rx="126" ry="48" fill="#1e293b" stroke="#475569" stroke-width="4"/>
+  <ellipse cx="160" cy="64" rx="100" ry="30" fill="none" stroke="#94a3b8" stroke-opacity="0.45" stroke-width="2" stroke-dasharray="10 10"/>
+  <ellipse cx="160" cy="64" rx="72" ry="18" fill="#064e3b" stroke="#f59e0b" stroke-width="2.5"/>
+  <!-- Finish line -->
+  <g transform="translate(154,16)">
+    <rect width="6" height="8" fill="#fff"/><rect x="6" width="6" height="8" fill="#0f172a"/>
+    <rect y="8" width="6" height="8" fill="#0f172a"/><rect x="6" y="8" width="6" height="8" fill="#fff"/>
+    <rect y="16" width="6" height="8" fill="#fff"/><rect x="6" y="16" width="6" height="8" fill="#0f172a"/>
+    <rect y="24" width="6" height="6" fill="#0f172a"/><rect x="6" y="24" width="6" height="6" fill="#fff"/>
+  </g>
+  <!-- Cars -->
+  <g transform="translate(118,28) rotate(-8)">
+    <rect x="-15" y="-7" width="30" height="14" rx="4" fill="#38bdf8"/>
+    <rect x="2" y="-5" width="9" height="10" rx="2" fill="#0f172a"/>
+    <path d="M-15-4l-12-2 5 6-5 6 12-2z" fill="#fbbf24" fill-opacity="0.8"/>
+  </g>
+  <g transform="translate(216,90) rotate(168)">
+    <rect x="-14" y="-7" width="28" height="14" rx="4" fill="#22c55e"/>
+    <rect x="2" y="-5" width="8" height="10" rx="2" fill="#0f172a"/>
+  </g>
+  <g transform="translate(76,82) rotate(140)">
+    <rect x="-13" y="-6" width="26" height="12" rx="4" fill="#f43f5e"/>
+    <rect x="2" y="-4" width="8" height="8" rx="2" fill="#0f172a"/>
+  </g>
+</svg>

@@ -116,28 +116,50 @@
         for (const f of state.foods || []) {
           const cx = f.x * CELL + CELL / 2;
           const cy = f.y * CELL + CELL / 2;
-          ctx.fillStyle = f.bonus ? '#f59e0b' : '#ef4444';
+          if (f.bonus) {
+            ctx.fillStyle = 'rgba(245, 158, 11, 0.25)';
+            ctx.beginPath();
+            ctx.arc(cx, cy, 10, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.fillStyle = f.bonus ? '#fbbf24' : '#ef4444';
           ctx.beginPath();
-          ctx.arc(cx, cy, f.bonus ? 7 : 5.5, 0, Math.PI * 2);
+          ctx.arc(cx, cy, f.bonus ? 6.8 : 5.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = f.bonus ? '#fef3c7' : '#fecaca';
+          ctx.beginPath();
+          ctx.arc(cx - 2, cy - 2, 1.8, 0, Math.PI * 2);
           ctx.fill();
         }
 
         // Snakes
         for (const s of state.snakes || []) {
-          ctx.globalAlpha = s.alive ? 1 : 0.3;
+          ctx.globalAlpha = s.alive ? 1 : 0.28;
           s.body.forEach((seg, idx) => {
             ctx.fillStyle = s.color;
-            const pad = idx === 0 ? 1 : 2;
-            ctx.fillRect(seg.x * CELL + pad, seg.y * CELL + pad, CELL - pad * 2, CELL - pad * 2);
+            const pad = idx === 0 ? 1 : 2.2;
+            const rx = seg.x * CELL + pad;
+            const ry = seg.y * CELL + pad;
+            const sz = CELL - pad * 2;
+            ctx.beginPath();
+            ctx.roundRect ? ctx.roundRect(rx, ry, sz, sz, idx === 0 ? 6 : 4) : ctx.rect(rx, ry, sz, sz);
+            ctx.fill();
             if (idx === 0) {
               ctx.fillStyle = '#07101f';
-              ctx.fillRect(seg.x * CELL + 6, seg.y * CELL + 6, 3, 3);
-              ctx.fillRect(seg.x * CELL + 11, seg.y * CELL + 6, 3, 3);
+              const ex = s.dir === 'left' ? 5 : s.dir === 'right' ? 12 : 6;
+              const ey = s.dir === 'up' ? 5 : s.dir === 'down' ? 12 : 6;
+              if (s.dir === 'left' || s.dir === 'right') {
+                ctx.fillRect(seg.x * CELL + ex, seg.y * CELL + 5, 3, 3);
+                ctx.fillRect(seg.x * CELL + ex, seg.y * CELL + 12, 3, 3);
+              } else {
+                ctx.fillRect(seg.x * CELL + 5, seg.y * CELL + ey, 3, 3);
+                ctx.fillRect(seg.x * CELL + 12, seg.y * CELL + ey, 3, 3);
+              }
             }
           });
           if (s.playerId === myPlayerId && s.body[0]) {
             ctx.strokeStyle = '#ffffff';
-            ctx.lineWidth = 1.5;
+            ctx.lineWidth = 1.6;
             ctx.strokeRect(s.body[0].x * CELL + 1, s.body[0].y * CELL + 1, CELL - 2, CELL - 2);
           }
           ctx.globalAlpha = 1;

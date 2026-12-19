@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 128" role="img" aria-label="Snake Battle">
+  <defs>
+    <linearGradient id="snBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#052e16"/>
+      <stop offset="100%" stop-color="#071321"/>
+    </linearGradient>
+    <linearGradient id="snBody" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#16a34a"/>
+      <stop offset="100%" stop-color="#4ade80"/>
+    </linearGradient>
+  </defs>
+  <rect width="320" height="128" fill="url(#snBg)"/>
+  <g stroke="#22c55e" stroke-opacity="0.14" stroke-width="1">
+    <path d="M40 0v128M80 0v128M120 0v128M160 0v128M200 0v128M240 0v128M280 0v128"/>
+    <path d="M0 32h320M0 64h320M0 96h320"/>
+  </g>
+  <!-- Rival snake subtle -->
+  <path d="M270 100h-46v-26h-28" fill="none" stroke="#38bdf8" stroke-opacity="0.65" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Main snake -->
+  <path d="M36 92h54V48h64v28h36" fill="none" stroke="url(#snBody)" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="192" cy="76" r="9" fill="#86efac"/>
+  <circle cx="195" cy="72.5" r="2" fill="#052e16"/>
+  <circle cx="195" cy="79.5" r="2" fill="#052e16"/>
+  <!-- Bonus orb -->
+  <circle cx="242" cy="36" r="17" fill="#f59e0b" fill-opacity="0.22"/>
+  <circle cx="242" cy="36" r="9" fill="#fbbf24"/>
+  <circle cx="239" cy="33" r="3" fill="#fef3c7"/>
+</svg>

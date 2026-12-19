@@ -138,7 +138,8 @@
       update(state) {
         if (!state) return;
         const me = (state.cars || []).find((c) => c.playerId === myPlayerId);
-        lapEl.textContent = me ? `Lap ${Math.min(state.totalLaps, me.lap)}/${state.totalLaps}` : 'Spectating';
+        const kmh = me ? Math.max(0, Math.round(Math.abs(me.speed) * 0.45)) : 0;
+        lapEl.textContent = me ? `Lap ${Math.min(state.totalLaps, me.lap)}/${state.totalLaps} • ${kmh} km/h` : 'Spectating';
         timerEl.textContent = state.status === 'playing' ? `Time: ${state.timeLeftSec}s` : state.status.toUpperCase();
 
         standingsEl.innerHTML = '';
@@ -157,10 +158,24 @@
           ctx.translate(c.x, c.y);
           ctx.rotate(c.angle);
 
+          if (Math.abs(c.speed) > 90) {
+            ctx.fillStyle = '#fbbf24';
+            ctx.beginPath();
+            ctx.moveTo(-13, -4);
+            ctx.lineTo(-22 - Math.random() * 5, 0);
+            ctx.lineTo(-13, 4);
+            ctx.closePath();
+            ctx.fill();
+          }
           ctx.fillStyle = c.color;
-          ctx.fillRect(-13, -7, 26, 14);
+          ctx.beginPath();
+          ctx.roundRect ? ctx.roundRect(-13, -7, 26, 14, 4) : ctx.rect(-13, -7, 26, 14);
+          ctx.fill();
           ctx.fillStyle = '#0f172a';
           ctx.fillRect(1, -5, 8, 10);
+          ctx.fillStyle = '#e2e8f0';
+          ctx.fillRect(11, -5, 2, 3);
+          ctx.fillRect(11, 2, 2, 3);
           if (c.playerId === myPlayerId) {
             ctx.strokeStyle = '#ffffff';
             ctx.lineWidth = 2;

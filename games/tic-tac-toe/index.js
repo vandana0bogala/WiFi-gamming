@@ -51,6 +51,7 @@
           const btn = cells[i];
           btn.textContent = val || '';
           btn.className = 'ttt-cell';
+          if (val) btn.classList.add('filled');
           if (val === 'X') btn.classList.add('x');
           if (val === 'O') btn.classList.add('o');
           if (winSet.has(i)) btn.classList.add('win');

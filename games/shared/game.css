@@ -180,7 +180,39 @@
 .timer-bar > div {
   height: 100%;
   background: linear-gradient(90deg, #22c55e, #f59e0b);
-  transition: width 0.25s linear;
+  transition: width 0.25s linear, background 0.25s ease;
+}
+
+.timer-bar.urgent > div {
+  background: linear-gradient(90deg, #f43f5e, #fb923c);
+}
+
+.opt-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: rgba(148, 163, 184, 0.16);
+  font-size: 12px;
+  font-weight: 800;
+  margin-right: 8px;
+  flex-shrink: 0;
+}
+
+.quiz-opt {
+  display: flex;
+  align-items: center;
+}
+
+@keyframes cellPop {
+  from { transform: scale(0.75); opacity: 0.4; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.ttt-cell.filled {
+  animation: cellPop 0.16s ease-out both;
 }
 
 /* Tic-Tac-Toe */
