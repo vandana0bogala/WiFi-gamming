@@ -14,7 +14,7 @@ function sqlLiteral(val) {
   if (val === null || val === undefined) return 'NULL';
   if (typeof val === 'number') return Number.isFinite(val) ? String(val) : 'NULL';
   if (typeof val === 'boolean') return val ? '1' : '0';
-  return "'" + String(val).replace(/'/g, "''") + "'";
+  return "'" + String(val).replace(/\0/g, '').replace(/'/g, "''") + "'";
 }
 
 function interpolateSql(sql, params = []) {
@@ -28,7 +28,7 @@ class NodeSqliteDriver {
     this.name = 'node:sqlite';
     this.dbPath = dbPath;
     if (dbPath !== ':memory:') {
-      fs.mkdirSync(path.dirname(dbPath), { recursive: true });
+      fs.mkdirSync(path.dirname(dbPath), { recursive: true, mode: 0o750 });
     }
     this.db = new DatabaseSync(dbPath);
     this.db.exec(schemaSql);
@@ -229,8 +229,7 @@ class Repository {
     const safeLimit = Math.max(1, Math.min(50, Number(limit) || 15));
     if (gameId && gameId !== 'overall') {
       return this.db.all(
-        `SELECT player_id,
-                display_name,
+        `SELECT display_name,
                 MAX(score) AS best_score,
                 SUM(score) AS total_score,
                 SUM(is_winner) AS wins,
@@ -245,8 +244,7 @@ class Repository {
       );
     }
     return this.db.all(
-      `SELECT player_id,
-              display_name,
+      `SELECT display_name,
               total_score,
               total_wins AS wins,
               total_games AS games_played,

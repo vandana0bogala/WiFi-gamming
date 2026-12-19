@@ -243,6 +243,7 @@ class MultiplayerHub {
   }
 
   _handleRequestState(client, meta) {
+    if (!this._requireAuth(client, meta)) return;
     if (!meta.roomId) return;
     const room = this.roomManager.getRoom(meta.roomId);
     if (!room) return;

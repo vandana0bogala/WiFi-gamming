@@ -358,10 +358,10 @@ class RoomManager {
     return this.rooms.get(roomId) || null;
   }
 
-  listRooms(gameId = null) {
+  listRooms(gameId = null, includePlayers = false) {
     const arr = Array.from(this.rooms.values());
     const filtered = gameId ? arr.filter((r) => r.gameId === gameId) : arr;
-    return filtered.map((r) => r.getSummary(true));
+    return filtered.map((r) => r.getSummary(includePlayers));
   }
 
   getStats() {

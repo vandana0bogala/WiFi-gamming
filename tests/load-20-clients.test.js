@@ -64,6 +64,7 @@ async function run() {
     port: 0,
     dbPath: ':memory:',
     logLevel: 'error',
+    rateLimitRegisterPerMin: 50,
   });
   const addr = await inst.start();
   const baseUrl = `http://127.0.0.1:${addr.port}`;
@@ -86,7 +87,7 @@ async function run() {
       await c.waitFor((m) => m.type === 'welcome');
       c.send({ type: 'auth', playerId: reg.player.playerId, token: reg.token });
       await c.waitFor((m) => m.type === 'auth_ok');
-      clients.push({ c, id: reg.player.playerId, name: `Pax_${i + 1}` });
+      clients.push({ c, id: reg.player.playerId, token: reg.token, name: `Pax_${i + 1}` });
     }
 
     // Group 1: Snake (6 players)
@@ -118,7 +119,12 @@ async function run() {
     const tttB = clients.slice(18, 20);
     for (const group of [tttA, tttB]) {
       const r = await fetch(`${baseUrl}/api/rooms`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Player-Id': group[0].id,
+          Authorization: `Bearer ${group[0].token}`,
+        },
         body: JSON.stringify({ gameId: 'tic-tac-toe' }),
       }).then((res) => res.json());
       for (const p of group) {

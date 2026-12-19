@@ -23,7 +23,14 @@
     getInfo: () => request('/api/info'),
     getGames: () => request('/api/games'),
     getRooms: (gameId) => request('/api/rooms' + (gameId ? `?gameId=${encodeURIComponent(gameId)}` : '')),
-    createRoom: (gameId) => request('/api/rooms', { method: 'POST', body: { gameId } }),
+    createRoom: (gameId, playerId, token) => request('/api/rooms', {
+      method: 'POST',
+      headers: {
+        'X-Player-Id': playerId || '',
+        Authorization: token ? `Bearer ${token}` : '',
+      },
+      body: { gameId },
+    }),
     registerPlayer: (displayName) => request('/api/players/register', { method: 'POST', body: { displayName } }),
     verifyPlayer: (playerId, token) => request('/api/players/verify', { method: 'POST', body: { playerId, token } }),
     getLeaderboard: (gameId) => request(`/api/leaderboard?gameId=${encodeURIComponent(gameId || 'overall')}`),

@@ -290,14 +290,74 @@ test('HTTP + WebSocket end-to-end: auth, captive redirect, room isolation, Tic-T
     const done = await c1.nextMessage((m) => m.type === 'game_finished');
     assert.equal(done.winnerId, p1.player.playerId);
 
-    // Leaderboard persisted in SQLite
+    // Leaderboard persisted in SQLite (and does NOT leak raw player_id values)
     const lb = await fetch(`${baseUrl}/api/leaderboard?gameId=tic-tac-toe`).then((r) => r.json());
     assert.equal(lb.entries.length, 2);
     assert.equal(lb.entries[0].display_name, 'Priya');
     assert.equal(lb.entries[0].wins, 1);
+    assert.equal(lb.entries[0].player_id, undefined);
 
     await c1.close();
     await c2.close();
+  });
+});
+
+test('Security boundaries: blocks path traversal, dotfiles, backend/data access, unauth room create, and player data leaks', async () => {
+  await withServer(async ({ baseUrl }) => {
+    const blockedPaths = [
+      '/.env',
+      '/.git/config',
+      '/config/vandana-gaming.env.example',
+      '/data/vandana-gaming.db',
+      '/backend/server/index.js',
+      '/database/schema.sql',
+      '/scripts/vandana-gaming-install.sh',
+      '/games/../backend/server/config.js',
+      '/games/%2e%2e/backend/server/config.js',
+      '/assets/..%5c..%5cetc/passwd',
+    ];
+    for (const p of blockedPaths) {
+      const res = await fetch(`${baseUrl}${p}`);
+      assert.equal(res.status, 403, `Expected 403 for ${p}, got ${res.status}`);
+    }
+
+    // Unauthenticated room creation must fail with 401
+    const unauthRoom = await fetch(`${baseUrl}/api/rooms`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ gameId: 'snake' }),
+    });
+    assert.equal(unauthRoom.status, 401);
+
+    // Register a player and create a room; verify public GET /api/rooms hides player IDs & names
+    const reg = await fetch(`${baseUrl}/api/players/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ displayName: 'SecureUser' }),
+    }).then((r) => r.json());
+
+    const authRoom = await fetch(`${baseUrl}/api/rooms`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Player-Id': reg.player.playerId,
+        Authorization: `Bearer ${reg.token}`,
+      },
+      body: JSON.stringify({ gameId: 'snake' }),
+    });
+    assert.equal(authRoom.status, 201);
+
+    const roomsList = await fetch(`${baseUrl}/api/rooms`).then((r) => r.json());
+    assert.equal(roomsList.rooms.length, 1);
+    assert.equal(roomsList.rooms[0].players, undefined);
+
+    // Prototype pollution JSON must be rejected with 400
+    const proto = await fetch(`${baseUrl}/api/players/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: '{"__proto__":{"polluted":true},"displayName":"Bad"}',
+    });
+    assert.equal(proto.status, 400);
   });
 });
 

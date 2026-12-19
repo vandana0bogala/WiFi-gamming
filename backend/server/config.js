@@ -51,6 +51,7 @@ function loadConfig(overrides = {}) {
 
   const env = overrides.env || process.env.VANDANA_ENV || 'development';
   const defaultHost = env === 'production' ? '127.0.0.1' : '0.0.0.0';
+  const defaultTrustProxy = env === 'production';
 
   return {
     rootDir: ROOT_DIR,
@@ -58,7 +59,9 @@ function loadConfig(overrides = {}) {
     env,
     host: overrides.host || process.env.VANDANA_HOST || defaultHost,
     port: overrides.port !== undefined ? overrides.port : intEnv('VANDANA_PORT', 3000, 0, 65535),
-    trustProxy: (process.env.VANDANA_TRUST_PROXY || 'true') === 'true',
+    trustProxy: process.env.VANDANA_TRUST_PROXY !== undefined
+      ? process.env.VANDANA_TRUST_PROXY === 'true'
+      : defaultTrustProxy,
 
     portalUrl: process.env.VANDANA_PORTAL_URL || 'http://192.168.50.1',
     portalHostname: process.env.VANDANA_PORTAL_HOSTNAME || 'play.vandana.local',
@@ -79,6 +82,7 @@ function loadConfig(overrides = {}) {
     wsHeartbeatMs: overrides.wsHeartbeatMs || intEnv('VANDANA_WS_HEARTBEAT_MS', 15000, 1000),
     wsTimeoutMs: overrides.wsTimeoutMs || intEnv('VANDANA_WS_TIMEOUT_MS', 45000, 3000),
     rateLimitHttpPerMin: overrides.rateLimitHttpPerMin || intEnv('VANDANA_RATE_LIMIT_HTTP_PER_MIN', 180, 10),
+    rateLimitRegisterPerMin: overrides.rateLimitRegisterPerMin || intEnv('VANDANA_RATE_LIMIT_REGISTER_PER_MIN', 12, 2),
     rateLimitWsMsgPerSec: overrides.rateLimitWsMsgPerSec || intEnv('VANDANA_RATE_LIMIT_WS_MSG_PER_SEC', 25, 2),
     internalMetricsToken: overrides.internalMetricsToken !== undefined
       ? overrides.internalMetricsToken

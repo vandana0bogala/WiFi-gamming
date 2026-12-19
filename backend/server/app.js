@@ -27,6 +27,15 @@ function sendJson(res, status, data) {
   res.end(body);
 }
 
+function hasDangerousKey(obj) {
+  if (!obj || typeof obj !== 'object') return false;
+  for (const key of Object.keys(obj)) {
+    if (key === '__proto__' || key === 'constructor' || key === 'prototype') return true;
+    if (typeof obj[key] === 'object' && obj[key] !== null && hasDangerousKey(obj[key])) return true;
+  }
+  return false;
+}
+
 function readJsonBody(req, maxBytes = 16 * 1024) {
   return new Promise((resolve, reject) => {
     let size = 0;
@@ -43,7 +52,11 @@ function readJsonBody(req, maxBytes = 16 * 1024) {
     req.on('end', () => {
       if (chunks.length === 0) return resolve({});
       try {
-        resolve(JSON.parse(Buffer.concat(chunks).toString('utf8')));
+        const parsed = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed) || hasDangerousKey(parsed)) {
+          return reject(Object.assign(new Error('Invalid JSON object'), { status: 400 }));
+        }
+        resolve(parsed);
       } catch {
         reject(Object.assign(new Error('Invalid JSON body'), { status: 400 }));
       }
@@ -52,25 +65,62 @@ function readJsonBody(req, maxBytes = 16 * 1024) {
   });
 }
 
-function serveStaticFile(res, baseDir, relPath) {
-  const safeRel = path.normalize(relPath).replace(/^(\.\.[/\\])+/, '');
-  const resolved = path.resolve(baseDir, safeRel);
-  if (!resolved.startsWith(path.resolve(baseDir))) {
+function serveStaticFile(res, baseDir, rawRelPath) {
+  let decoded;
+  try {
+    decoded = decodeURIComponent(rawRelPath);
+  } catch {
+    res.statusCode = 400;
+    res.end('Bad Request');
+    return true;
+  }
+  // Reject null bytes, backslashes, dotfiles, or parent traversal segments
+  if (decoded.includes('\0') || decoded.includes('\\') || /(^|\/)\./.test(decoded) || /(^|\/)\.\.(\/|$)/.test(decoded)) {
     res.statusCode = 403;
     res.end('Forbidden');
     return true;
   }
-  if (!fs.existsSync(resolved) || fs.statSync(resolved).isDirectory()) {
+  const baseAbs = path.resolve(baseDir);
+  const resolved = path.resolve(baseAbs, decoded);
+  if (resolved !== baseAbs && !resolved.startsWith(baseAbs + path.sep)) {
+    res.statusCode = 403;
+    res.end('Forbidden');
+    return true;
+  }
+  if (!fs.existsSync(resolved)) {
     return false;
   }
-  const ext = path.extname(resolved).toLowerCase();
-  const mime = MIME_TYPES[ext] || 'application/octet-stream';
-  const stat = fs.statSync(resolved);
+  let realBase;
+  let realTarget;
+  try {
+    realBase = fs.realpathSync(baseAbs);
+    realTarget = fs.realpathSync(resolved);
+  } catch {
+    return false;
+  }
+  // Defend against symlinks escaping the allowed public directory
+  if (realTarget !== realBase && !realTarget.startsWith(realBase + path.sep)) {
+    res.statusCode = 403;
+    res.end('Forbidden');
+    return true;
+  }
+  const stat = fs.statSync(realTarget);
+  if (stat.isDirectory()) {
+    return false;
+  }
+  const ext = path.extname(realTarget).toLowerCase();
+  // Strict allowlist of public static web extensions
+  const mime = MIME_TYPES[ext];
+  if (!mime) {
+    res.statusCode = 403;
+    res.end('Forbidden');
+    return true;
+  }
   res.statusCode = 200;
   res.setHeader('Content-Type', mime);
   res.setHeader('Content-Length', stat.size);
   res.setHeader('Cache-Control', ext === '.html' ? 'no-cache' : 'public, max-age=3600');
-  fs.createReadStream(resolved).pipe(res);
+  fs.createReadStream(realTarget).pipe(res);
   return true;
 }
 
@@ -100,10 +150,27 @@ function createApp({ config, logger, registerRoutes }) {
   async function handler(req, res) {
     applySecurityHeaders(res);
 
-    const parsedUrl = new URL(req.url || '/', 'http://127.0.0.1');
+    let parsedUrl;
+    try {
+      parsedUrl = new URL(req.url || '/', 'http://127.0.0.1');
+    } catch {
+      return sendJson(res, 400, { error: 'Malformed URL' });
+    }
     const pathname = parsedUrl.pathname;
     const method = req.method || 'GET';
     const ip = safeClientIp(req, config.trustProxy);
+
+    // Block dotfiles / sensitive path probes anywhere in URL
+    const lowerPath = pathname.toLowerCase();
+    if (
+      lowerPath.includes('..') ||
+      lowerPath.includes('%2e') ||
+      lowerPath.includes('%5c') ||
+      lowerPath.includes('\0') ||
+      /\/(\.(env|git|htaccess|htpasswd)|config\/|database\/|data\/|logs\/|backups\/|backend\/|scripts\/|network\/|deployment\/)/i.test(lowerPath)
+    ) {
+      return sendJson(res, 403, { error: 'Forbidden' });
+    }
 
     if (method === 'OPTIONS') {
       res.statusCode = 204;
@@ -121,7 +188,11 @@ function createApp({ config, logger, registerRoutes }) {
       const m = pathname.match(r.regex);
       if (!m) continue;
       const params = {};
-      r.keys.forEach((k, i) => { params[k] = decodeURIComponent(m[i + 1]); });
+      try {
+        r.keys.forEach((k, i) => { params[k] = decodeURIComponent(m[i + 1]); });
+      } catch {
+        return sendJson(res, 400, { error: 'Invalid URL encoding' });
+      }
       try {
         const ctx = {
           req,

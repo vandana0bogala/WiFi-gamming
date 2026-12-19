@@ -198,7 +198,7 @@
       newBtn.addEventListener('click', async () => {
         fx()?.tap();
         try {
-          const { room } = await window.VandanaAPI.createRoom(g.id);
+          const { room } = await window.VandanaAPI.createRoom(g.id, state.player?.playerId, state.token);
           wsClient.send({ type: 'join_room', roomId: room.roomId });
         } catch (err) {
           fx()?.err();
