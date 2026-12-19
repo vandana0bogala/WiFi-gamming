@@ -1,6 +1,7 @@
 'use strict';
 
 const http = require('node:http');
+const os = require('node:os');
 const { loadConfig } = require('./config');
 const { Logger } = require('./logger');
 const { createApp } = require('./app');
@@ -77,15 +78,33 @@ function createServerInstance(overrides = {}) {
 
   repo.logEvent('info', 'server', `Vandana Wi-Fi Gaming Hub v${config.version} starting`);
 
+function getLanUrls(port) {
+  const urls = [];
+  const nets = os.networkInterfaces();
+  for (const entries of Object.values(nets)) {
+    for (const net of entries || []) {
+      if (net.family === 'IPv4' && !net.internal) {
+        urls.push(`http://${net.address}:${port}`);
+      }
+    }
+  }
+  return urls;
+}
+
   function start() {
     return new Promise((resolve, reject) => {
       server.once('error', reject);
       server.listen(config.port, config.host, () => {
         const addr = server.address();
+        const lanUrls = addr.address === '0.0.0.0' || addr.address === '::'
+          ? getLanUrls(addr.port)
+          : [];
         logger.info('server', 'Vandana Wi-Fi Gaming Hub listening', {
           version: config.version,
           host: addr.address,
           port: addr.port,
+          localUrl: `http://127.0.0.1:${addr.port}`,
+          lanUrls,
           portalUrl: config.portalUrl,
           maxClients: config.maxClients,
         });

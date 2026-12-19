@@ -102,8 +102,17 @@
     }
   }
 
+  function getActiveShareUrl(info) {
+    const host = location.hostname;
+    const isLocalhost = host === '127.0.0.1' || host === 'localhost' || host === '::1';
+    if (!isLocalhost && location.origin && location.origin !== 'null') {
+      return location.origin;
+    }
+    return info?.portalUrl || `${location.protocol}//${location.host}`;
+  }
+
   function renderQrBoxes(info) {
-    const targetUrl = info?.portalUrl || `${location.protocol}//${location.host}`;
+    const targetUrl = getActiveShareUrl(info);
     try {
       const svg = window.VandanaQR.renderSvg(targetUrl, 2);
       $('welcomeQr').innerHTML = svg;
@@ -114,10 +123,10 @@
     }
     if (info) {
       $('qrSsid').textContent = info.wifiSsid;
-      $('qrUrl').textContent = info.portalUrl;
+      $('qrUrl').textContent = targetUrl;
       $('qrHost').textContent = `http://${info.portalHostname}`;
       $('lobbyWifiSsid').textContent = info.wifiSsid;
-      $('lobbyPortalUrl').textContent = info.portalUrl;
+      $('lobbyPortalUrl').textContent = targetUrl;
       $('footerVersion').textContent = `v${info.version}`;
     }
   }
@@ -553,10 +562,10 @@
   });
 
   $('copyWelcomeUrlBtn').addEventListener('click', () => {
-    copyText(state.info?.portalUrl || 'http://192.168.50.1', 'Portal link');
+    copyText(getActiveShareUrl(state.info), 'Portal link');
   });
   $('copyLobbyUrlBtn').addEventListener('click', () => {
-    copyText(state.info?.portalUrl || 'http://192.168.50.1', 'Portal link');
+    copyText(getActiveShareUrl(state.info), 'Portal link');
   });
   $('copyRoomCodeBtn').addEventListener('click', () => {
     if (state.currentRoom?.roomId) copyText(state.currentRoom.roomId, 'Room code');

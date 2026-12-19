@@ -46,11 +46,14 @@ function loadConfig(overrides = {}) {
 
   const dataDir = overrides.dataDir || process.env.VANDANA_DATA_DIR || path.join(ROOT_DIR, 'data');
 
+  const env = overrides.env || process.env.VANDANA_ENV || 'development';
+  const defaultHost = env === 'production' ? '127.0.0.1' : '0.0.0.0';
+
   return {
     rootDir: ROOT_DIR,
     version,
-    env: overrides.env || process.env.VANDANA_ENV || 'development',
-    host: overrides.host || process.env.VANDANA_HOST || '127.0.0.1',
+    env,
+    host: overrides.host || process.env.VANDANA_HOST || defaultHost,
     port: overrides.port !== undefined ? overrides.port : intEnv('VANDANA_PORT', 3000, 0, 65535),
     trustProxy: (process.env.VANDANA_TRUST_PROXY || 'true') === 'true',
 
