@@ -1,7 +1,7 @@
 # 01 – Hardware and OS Compatibility Report
 
-> **Status: PENDING ON-DEVICE BANANA PI BPI-M4 AUDIT**  
-> This development session is running inside an isolated **cloud Linux `x86_64` container** (GitHub Codespace / sandbox), **not** directly on the physical Banana Pi BPI-M4 hardware. No Banana Pi hardware specs, Wi-Fi chipset models, kernel drivers, or `remote-agent.service` internals have been assumed or fabricated.
+> **Status: ON-DEVICE BANANA PI BPI-M4 AUDIT COMPLETED (2026-12-22)**  
+> Initial development ran inside a cloud Linux `x86_64` container. The read-only hardware audit (`diagnostics/vandana-hardware-audit.sh`) and initial deployment were subsequently executed on the actual **Banana Pi BPI-M4** via Connect AIRFi remote shell on **2026-12-22**. No Wi-Fi passphrases or secrets are recorded here.
 
 ## 1. Inspected Development Environment Findings (Actual Output)
 
@@ -40,24 +40,24 @@ Capture and record these exact fields in the table below:
 
 | Field | Banana Pi BPI-M4 Actual Value | Source Command |
 |---|---|---|
-| Exact board revision / DT model | *PENDING* | `/proc/device-tree/model` |
-| SoC & CPU architecture (`aarch64` / `armv7l`) | *PENDING* | `lscpu`, `uname -m` |
-| Linux distribution & version | *PENDING* | `cat /etc/os-release` |
-| Kernel version | *PENDING* | `uname -a` |
-| Total RAM & swap | *PENDING* | `free -h` |
-| Storage type (eMMC vs microSD) & free space | *PENDING* | `lsblk`, `df -h` |
-| Built-in Wi-Fi chipset & USB/SDIO modalias | *PENDING* | `/sys/class/net/*/device/modalias` |
-| Wi-Fi kernel driver | *PENDING* | `/sys/class/net/*/device/driver` |
-| Wi-Fi interface name (e.g., `wlan0`) | *PENDING* | `iw dev` |
-| AP mode supported? | *PENDING* | `iw list` (`* AP`) |
-| Supported bands (2.4 GHz / 5 GHz) & channels | *PENDING* | `iw list` |
-| Regulatory domain | *PENDING* | `iw reg get` |
-| Active Ethernet interface & subnet | *PENDING* | `ip -br addr`, `ip route` |
-| Active network manager | *PENDING* | `systemctl is-active NetworkManager systemd-networkd dhcpcd` |
-| Active firewall (`nftables` / `ufw` / `iptables`) | *PENDING* | `nft list ruleset`, `ufw status` |
-| `hostapd` / `dnsmasq` / `nginx` / `node` / `sqlite3` versions | *PENDING* | Audit section 7 |
-| `remote-agent.service` definition & user | *PENDING* | `systemctl cat remote-agent.service` |
-| Huawei E3372 attached? | *No (expected Stage A)* | `lsusb` |
+| Exact board revision / DT model | `Banana Pi BPI-M4` (`bananapi,bpi-m4 realtek,rtd1395`) | `/proc/device-tree/model` |
+| SoC & CPU architecture (`aarch64` / `armv7l`) | 4× ARM Cortex-A53, max 1300 MHz, `aarch64` | `lscpu`, `uname -m` |
+| Linux distribution & version | `Armbian_community 26.11.0-trunk.137 trixie` (Debian 13.7) | `cat /etc/os-release` |
+| Kernel version | `6.18.64-current-realtek-rtd129x #2 SMP PREEMPT` | `uname -a` |
+| Total RAM & swap | `1.7Gi` RAM (`1.5Gi` available), `864Mi` `zram0` swap | `free -h` |
+| Storage type (eMMC vs microSD) & free space | `/dev/mmcblk0p1` `117G` (`114G` free); `mmcblk1` `7.3G`; `/var/log` `47M` `zram1` | `lsblk`, `df -h` |
+| Built-in Wi-Fi chipset & USB/SDIO modalias | Realtek **RTL8821CU** (`usb:v0BDApC820`, 802.11ac NIC) | `/sys/class/net/*/device/modalias` |
+| Wi-Fi kernel driver | `rtw88_8821cu` | `/sys/class/net/*/device/driver` |
+| Wi-Fi interface name (e.g., `wlan0`) | `wlan0` | `iw dev` |
+| AP mode supported? | **YES** (`* AP` listed; live `type AP` verified) | `iw list` (`* AP`) |
+| Supported bands (2.4 GHz / 5 GHz) & channels | 2.4 GHz ch 1–11 (20 dBm, HT20/HT40); 5 GHz marked `(no IR)` under `country 00` | `iw list` |
+| Regulatory domain | `country 00: DFS-UNSET` (AP configured with `country_code=IN`, 2.4 GHz ch 6) | `iw reg get` |
+| Active Ethernet interface & subnet | `eth0` `192.168.1.53/24`, default gw `192.168.1.1` | `ip -br addr`, `ip route` |
+| Active network manager | `systemd-networkd` + `systemd-resolved` (`127.0.0.53:53`) | `systemctl is-active` |
+| Active firewall (`nftables` / `ufw` / `iptables`) | `nftables v1.1.3` (`inet vandana_gaming` + `ip vandana_nat`) | `nft list ruleset` |
+| `hostapd` / `dnsmasq` / `nginx` / `node` / `sqlite3` versions | `hostapd v2.10`, `dnsmasq 2.91`, `nginx 1.26.3`, `node v20.19.2`, `sqlite3 3.46.1` | Audit section 7 |
+| `remote-agent.service` definition & user | Active (`root`), `/usr/local/sbin/remote-agent -config /etc/remote-agent/config.yaml` | `systemctl cat remote-agent.service` |
+| Huawei E3372 attached? | No (expected Stage A) | `lsusb` |
 
 ## 3. Known Development Risks (Banana Pi BPI-M4 Class Hardware)
 

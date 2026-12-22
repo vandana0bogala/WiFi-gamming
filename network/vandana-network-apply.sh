@@ -112,7 +112,8 @@ sed \
     "${APP_DIR}/network/dnsmasq.conf.template" > /etc/vandana-gaming/dnsmasq.conf
 
 if [[ "${ENABLE_WAN_NAT:-1}" -eq 1 ]]; then
-    FORWARD_RULES="iifname \"${AP_INTERFACE}\" oifname \"${WAN_ETH_INTERFACE}\" accept\n        iifname \"${WAN_ETH_INTERFACE}\" oifname \"${AP_INTERFACE}\" ct state established,related accept"
+    MGMT_LAN_CIDR="${MGMT_LAN_CIDR:-192.168.1.0/24}"
+    FORWARD_RULES="iifname \"${AP_INTERFACE}\" oifname \"${WAN_ETH_INTERFACE}\" ip daddr ${MGMT_LAN_CIDR} drop\n        iifname \"${AP_INTERFACE}\" oifname \"${WAN_ETH_INTERFACE}\" accept\n        iifname \"${WAN_ETH_INTERFACE}\" oifname \"${AP_INTERFACE}\" ct state established,related accept"
     NAT_RULES="oifname \"${WAN_ETH_INTERFACE}\" ip saddr ${AP_SUBNET_CIDR} masquerade"
     sysctl -w net.ipv4.ip_forward=1 >/dev/null
 else

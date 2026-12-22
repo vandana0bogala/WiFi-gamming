@@ -1,6 +1,6 @@
 # 02 – Wi-Fi Chipset and AP-Mode Validation Procedure (Phase 2)
 
-> **Important:** AP mode has **NOT** been marked operational because this session has no physical access to the Banana Pi BPI-M4 radio. Complete every gate below on the target hardware before deploying `hostapd` in production.
+> **Status (2026-12-22):** Gates 1–3 **PASSED** on the actual Banana Pi BPI-M4 (Realtek RTL8821CU `usb:0bda:c820`, driver `rtw88_8821cu`, `hostapd v2.10`, 2.4 GHz channel 6, SSID `Vandana_Gaming`). Gates 4–5 (bus cabin RF coverage and 20-smartphone concurrent stress testing) remain **PENDING**.
 
 ## Gate 1: Verify AP Mode in Kernel Driver
 
